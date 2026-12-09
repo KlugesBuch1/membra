@@ -69,6 +69,7 @@ export async function chatComplete(
         baseUrl: config.baseUrl,
         apiKey: config.apiKey,
         model: config.model,
+        reasoning: config.reasoning,
         messages,
       }),
       signal,
@@ -92,21 +93,39 @@ export async function chatComplete(
   const redact = (value: string) => (key ? value.split(key).join("[hidden]") : value);
 
   if (!response.ok) {
+    const error = payload && typeof payload === "object" ? (payload as { error?: unknown }).error : undefined;
     const message =
-      payload && typeof payload === "object" && typeof (payload as { error?: unknown }).error === "string"
-        ? (payload as { error: string }).error
-        : `The model request failed with HTTP ${response.status}.`;
+      typeof error === "string"
+        ? error
+        : error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string"
+          ? (error as { message: string }).message
+          : `The model request failed with HTTP ${response.status}.`;
     throw new AIError(redact(message), redact(raw.slice(0, 800)));
   }
 
   const content = contentOf(payload);
   if (!content.trim()) {
+    if (thinkingOnly(payload)) {
+      throw new AIError(
+        "The model spent its whole answer on reasoning. Turn on Reasoning under AI model, or pick a non-reasoning model.",
+      );
+    }
     throw new AIError("The model returned an empty answer.");
   }
   return content;
 }
 
-function extractJson(raw: string): unknown {
+function thinkingOnly(payload: unknown): boolean {
+  if (!payload || typeof payload !== "object") return false;
+  const choices = (payload as { choices?: unknown }).choices;
+  if (!Array.isArray(choices) || !choices[0] || typeof choices[0] !== "object") return false;
+  const choice = choices[0] as { finish_reason?: unknown; message?: unknown };
+  if (choice.finish_reason !== "length" || !choice.message || typeof choice.message !== "object") return false;
+  const reasoning = (choice.message as { reasoning_content?: unknown }).reasoning_content;
+  return typeof reasoning === "string" && reasoning.trim().length > 0;
+}
+
+export function extractJson(raw: string): unknown {
   const trimmed = raw.trim().replace(/^\uFEFF/, "");
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1].trim() : trimmed;
@@ -284,11 +303,19 @@ export async function testModel(config: AIConfig): Promise<string> {
   if (!isAiConfigured(config)) {
     throw new AIError("Add a base URL and model name first.");
   }
-  const answer = await chatComplete(config, [
-    {
-      role: "user",
-      content: "Reply with the single word OK. Do not add anything else.",
-    },
-  ]);
-  return answer.trim().slice(0, 120);
+  const ask = (reasoning: boolean) =>
+    chatComplete({ ...config, reasoning }, [
+      {
+        role: "user",
+        content: "Reply with the single word OK. Do not add anything else.",
+      },
+    ]);
+
+  try {
+    return (await ask(config.reasoning)).trim().slice(0, 120);
+  } catch (error) {
+    if (!config.reasoning || !(error instanceof AIError)) throw error;
+    const fallback = await ask(false);
+    return `${fallback.trim().slice(0, 100)} (this model does not need Reasoning on)`;
+  }
 }

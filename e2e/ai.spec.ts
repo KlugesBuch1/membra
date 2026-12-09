@@ -99,7 +99,7 @@ test("connects a BYOK model, reviews an estimate and logs it", async ({ page }) 
   expect(requestBody).not.toBeNull();
   expect(JSON.stringify(requestBody)).toContain("Chicken, white rice and avocado");
   expect(JSON.stringify(requestBody)).toContain("data:image/jpeg;base64");
-  expect(requestBody).toMatchObject({ model: "google/gemini-2.5-flash" });
+  expect(requestBody).toMatchObject({ model: "google/gemini-2.5-flash", reasoning: true });
 
   await expect(page.getByLabel("Meal name")).toHaveValue("Chicken rice bowl");
   await expect(page.getByLabel("Grams for ingredient 1")).toHaveValue("150");
@@ -112,6 +112,53 @@ test("connects a BYOK model, reviews an estimate and logs it", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Meal detail" })).toBeVisible();
   await expect(page.getByText("AI estimate", { exact: false })).toBeVisible();
   await expect(page.locator(".estimate-note")).toBeVisible();
+});
+
+test("connects DeepSeek with reasoning and leaves it off for other models", async ({ page }) => {
+  let requestBody: Record<string, unknown> | null = null;
+  await page.route("**/api/ai/chat", async (route) => {
+    requestBody = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ choices: [{ message: { content: JSON.stringify(estimate) } }] }),
+    });
+  });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await page.getByRole("button", { name: "Connect", exact: true }).click();
+  await page.getByLabel("Provider").selectOption("deepseek");
+  await expect(page.getByRole("textbox", { name: "Base URL" })).toHaveValue("https://api.deepseek.com");
+  await expect(page.getByRole("textbox", { name: "Model", exact: true })).toHaveValue("deepseek-flash");
+  await page.getByLabel(/^API key/).fill("sk-deepseek");
+  await page.getByRole("button", { name: "Save model" }).click();
+  await expect(page.locator(".ai-status")).toContainText("deepseek-flash · reasoning");
+
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.locator(".capture-card").click();
+  await page.getByLabel("Add context").fill("Oatmeal with blueberries.");
+  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
+  expect(requestBody).toMatchObject({
+    baseUrl: "https://api.deepseek.com",
+    model: "deepseek-flash",
+    reasoning: true,
+  });
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await page.getByRole("button", { name: "Manage", exact: true }).click();
+  await page.getByRole("switch", { name: "Think before answering" }).click();
+  await page.getByRole("button", { name: "Save model" }).click();
+  await expect(page.locator(".ai-status")).not.toContainText("reasoning");
+
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.locator(".capture-card").click();
+  await page.getByLabel("Add context").fill("Oatmeal with blueberries.");
+  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
+  expect(requestBody).toMatchObject({ model: "deepseek-flash", reasoning: false });
 });
 
 test("keeps a failed estimate out of the diary and can retry", async ({ page }) => {

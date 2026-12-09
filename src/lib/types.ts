@@ -76,6 +76,7 @@ export type AIConfig = {
   baseUrl: string;
   model: string;
   apiKey: string;
+  reasoning: boolean;
 };
 
 export type Settings = {

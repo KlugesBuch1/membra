@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import test from "node:test";
-import { ProxyError, proxyChat } from "./ai-proxy.mjs";
+import { ProxyError, proxyChat, rescueThinkingOnly } from "./ai-proxy.mjs";
 
 function mockUpstream(handler) {
   return new Promise((resolve) => {
@@ -92,6 +92,91 @@ test("turns provider errors into readable proxy errors", async () => {
     (error) => error instanceof ProxyError && error.status === 502 && /Invalid key/.test(error.message),
   );
   await upstream.close();
+});
+
+test("asks reasoning models to think before answering", async () => {
+  let received = null;
+  const upstream = await mockUpstream((request, response) => {
+    let body = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
+    request.on("end", () => {
+      received = JSON.parse(body);
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ choices: [{ message: { content: "OK" } }] }));
+    });
+  });
+
+  await proxyChat({
+    baseUrl: `${upstream.url}/v1`,
+    apiKey: "k",
+    model: "deepseek-flash",
+    reasoning: true,
+    messages: [{ role: "user", content: "Hi" }],
+  });
+  assert.deepEqual(received.reasoning, { enabled: true });
+  assert.equal(received.max_tokens, 4000);
+
+  await proxyChat({
+    baseUrl: `${upstream.url}/v1`,
+    apiKey: "k",
+    model: "gpt-4o-mini",
+    reasoning: false,
+    messages: [{ role: "user", content: "Hi" }],
+  });
+  assert.deepEqual(received.reasoning, { enabled: false });
+  assert.equal(received.max_tokens, 3000);
+  await upstream.close();
+});
+
+test("recovers the meal JSON when a reasoning model runs out of room", async () => {
+  const meal = { title: "Oats", items: [{ name: "Oats", grams: 50, calories: 190 }] };
+  const upstream = await mockUpstream((request, response) => {
+    request.resume();
+    request.on("end", () => {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({
+          choices: [
+            {
+              finish_reason: "length",
+              message: {
+                content: "",
+                reasoning_content: `The plate has oats. Final answer: ${JSON.stringify(meal)}`,
+              },
+            },
+          ],
+        }),
+      );
+    });
+  });
+
+  const result = await proxyChat({
+    baseUrl: upstream.url,
+    apiKey: "",
+    model: "deepseek-flash",
+    reasoning: true,
+    messages: [{ role: "user", content: "Hi" }],
+  });
+
+  assert.equal(result.choices[0].finish_reason, "stop");
+  assert.deepEqual(JSON.parse(result.choices[0].message.content), meal);
+  await upstream.close();
+});
+
+test("leaves other answers alone", () => {
+  const plain = { choices: [{ finish_reason: "stop", message: { content: "OK" } }] };
+  assert.equal(rescueThinkingOnly(plain), plain);
+  const chatty = {
+    choices: [
+      {
+        finish_reason: "length",
+        message: { content: "", reasoning_content: "I should count the ingredients before answering." },
+      },
+    ],
+  };
+  assert.equal(rescueThinkingOnly(chatty), chatty);
 });
 
 test("rejects bad inputs before calling upstream", async () => {

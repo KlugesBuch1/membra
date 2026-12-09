@@ -5,6 +5,12 @@ import { AIError, testModel } from "../lib/ai";
 
 const providers = [
   {
+    id: "deepseek",
+    label: "DeepSeek",
+    baseUrl: "https://api.deepseek.com",
+    model: "deepseek-flash",
+  },
+  {
     id: "openrouter",
     label: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
@@ -55,6 +61,7 @@ export function AiConnectionForm({
     existing?.model || (matchingProvider && matchingProvider.id !== "custom" ? matchingProvider.model : ""),
   );
   const [apiKey, setApiKey] = useState(existing?.apiKey ?? "");
+  const [reasoning, setReasoning] = useState(existing?.reasoning ?? true);
   const [showKey, setShowKey] = useState(false);
   const [testState, setTestState] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -91,6 +98,7 @@ export function AiConnectionForm({
     baseUrl: baseUrl.trim(),
     model: model.trim(),
     apiKey: apiKey.trim(),
+    reasoning,
   });
 
   const save = () => {
@@ -209,6 +217,26 @@ export function AiConnectionForm({
             {showKey ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
           </button>
         </span>
+      </div>
+
+      <div className="reasoning-field">
+        <div>
+          <strong>Reasoning</strong>
+          <small>On for DeepSeek and other thinking models. Leave it off for GPT-4o, Gemini and local vision models.</small>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={reasoning}
+          className={reasoning ? "switch is-on" : "switch"}
+          onClick={() => {
+            setReasoning((value) => !value);
+            setSaved(false);
+          }}
+        >
+          <span aria-hidden="true" />
+          <span className="sr-only">Think before answering</span>
+        </button>
       </div>
 
       <p className="ai-form__privacy">

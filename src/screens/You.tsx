@@ -209,7 +209,7 @@ export function You({ install }: { install: ReturnType<typeof useInstallPrompt> 
           </span>
           <div className="ai-status__main">
             <span className="ai-status__label">{configured ? "Connected" : "Not connected"}</span>
-            <strong>{configured ? ai.model : "No model yet"}</strong>
+            <strong>{configured ? `${ai.model}${ai.reasoning ? " · reasoning" : ""}` : "No model yet"}</strong>
             <small>{configured ? aiHost : "Photos and descriptions stay local until you connect one."}</small>
           </div>
           <button type="button" className="button button--outline button--small" onClick={() => setAiOpen(true)}>

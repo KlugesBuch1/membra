@@ -55,6 +55,18 @@ Camera capture and home-screen installation on phones need HTTPS, except on `loc
 
 Open **You → AI model**. Pick a provider preset or enter any endpoint that implements `POST /chat/completions` with OpenAI-style image content. Set the model name and API key. Local models that do not need a key can use the Ollama preset or a custom endpoint.
 
+| Provider | Base URL | Model |
+| --- | --- | --- |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-flash` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash` |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
+| Ollama | `http://localhost:11434/v1` | `llama3.2-vision` |
+
+`deepseek-flash` reads photos and reasons before answering, so it needs **Reasoning** on. Membra sends `reasoning: {"enabled": true}` with each request; other OpenAI-compatible providers ignore that field. Turn Reasoning off for models such as `gpt-4o-mini` and `gemini-2.5-flash` if they reject it or answer with empty content. If a reasoning model spends its whole output budget thinking, the server still extracts the meal JSON from the reasoning text.
+
+A local Ollama server is reached from the Membra server, not from the browser. Run Membra on the same machine as Ollama, or point the preset at an address the server can reach.
+
 The browser sends the request to `/api/ai/chat` on your Membra server. The server adds the provider URL and key to the upstream request and returns the answer. It does not log requests, write the key to disk or store your diary. If you deploy behind a reverse proxy, that proxy may log request metadata; configure it accordingly.
 
 The estimate request includes the meal photo and description only when you press Estimate. Nothing is sent while you are writing or choosing a photo.

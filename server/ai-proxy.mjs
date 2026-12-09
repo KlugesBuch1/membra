@@ -79,7 +79,7 @@ export async function proxyChat(payload) {
   if (!payload || typeof payload !== "object") {
     throw new ProxyError("The model request was empty.", 400);
   }
-  const { baseUrl, apiKey, model, messages } = payload;
+  const { baseUrl, apiKey, model, messages, reasoning } = payload;
   if (typeof baseUrl !== "string" || !baseUrl.trim()) {
     throw new ProxyError("Add a model base URL first.", 400);
   }
@@ -98,18 +98,35 @@ export async function proxyChat(payload) {
     headers.Authorization = `Bearer ${apiKey.trim()}`;
   }
 
+  const body = {
+    model: model.trim(),
+    messages,
+    temperature: 0.2,
+    max_tokens: reasoning === false ? 3000 : 4000,
+    stream: false,
+  };
+  if (typeof reasoning === "boolean") {
+    body.reasoning = { enabled: reasoning };
+  }
+
+  const text = await requestUpstream(endpoint, headers, body);
+  let data;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    throw new ProxyError("The model provider returned something that was not JSON.", 502);
+  }
+
+  return rescueThinkingOnly(data);
+}
+
+async function requestUpstream(endpoint, headers, body) {
   let response;
   try {
     response = await fetch(endpoint, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        model: model.trim(),
-        messages,
-        temperature: 0.2,
-        max_tokens: 3000,
-        stream: false,
-      }),
+      body: JSON.stringify(body),
       redirect: "error",
       signal: AbortSignal.timeout(90000),
     });
@@ -120,21 +137,61 @@ export async function proxyChat(payload) {
     throw new ProxyError("Membra could not reach the model provider. Check the base URL and network.", 502);
   }
 
-  const text = await response.text();
+  let text;
+  try {
+    text = await response.text();
+  } catch {
+    throw new ProxyError("The model provider cut the answer short. Try again.", 502);
+  }
   if (Buffer.byteLength(text, "utf8") > maxResponseBytes) {
     throw new ProxyError("The model returned an unexpectedly large response.", 502);
   }
 
-  let data;
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch {
-    throw new ProxyError("The model provider returned something that was not JSON.", 502);
-  }
-
   if (!response.ok) {
+    let data;
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      throw new ProxyError(`The provider returned HTTP ${response.status} without a readable error.`, 502);
+    }
     throw new ProxyError(upstreamMessage(data, `The provider returned HTTP ${response.status}.`), 502);
   }
 
-  return data;
+  return text;
+}
+
+export function rescueThinkingOnly(data) {
+  const choice = data && typeof data === "object" ? data.choices?.[0] : undefined;
+  if (!choice || typeof choice !== "object") return data;
+  const message = choice.message;
+  if (!message || typeof message !== "object") return data;
+  if (typeof message.content === "string" && message.content.trim()) return data;
+  if (choice.finish_reason !== "length" || typeof message.reasoning_content !== "string") return data;
+
+  const text = message.reasoning_content;
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end <= start) return data;
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return data;
+  }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+    return data;
+  }
+
+  return {
+    ...data,
+    choices: [
+      {
+        ...choice,
+        finish_reason: "stop",
+        message: { ...message, content: JSON.stringify(parsed), reasoning_content: undefined },
+      },
+      ...data.choices.slice(1),
+    ],
+  };
 }

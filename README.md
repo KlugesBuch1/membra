@@ -1,0 +1,108 @@
+# membra
+
+A food journal for one person, built for a phone. Photograph a meal or describe it, let a model you supply break it into ingredients, then check the portions before they reach the diary.
+
+Membra is a self-hostable PWA. The diary lives in the browser. The model key stays in the browser and goes with each request through your own server to the provider you choose. There is no account, no hosted database and no subscription.
+
+## What it does
+
+- Estimate meals from a photo, a description, or both through any OpenAI-compatible endpoint with vision support.
+- Review every ingredient and gram before logging. Remove what the model got wrong.
+- Track calories, protein, carbs and fat against editable targets.
+- Track fiber, sugar, sodium, potassium, calcium, iron, vitamin C and vitamin D.
+- See 7-day or 30-day intake, weight trend and average nutrient coverage.
+- Search a small built-in food library offline, or log a meal from numbers you already know.
+- Keep meals, weights, targets and photos in IndexedDB with a local mirror for instant reloads.
+- Export a JSON backup and import it on another install. API keys are left out of backups.
+- Install it to the home screen and reopen it offline. A Node server proxies AI requests and serves the built app.
+
+Food values are reference estimates. AI estimates are approximations. Membra is not a medical device and does not give medical advice.
+
+## Run it
+
+You need Node.js 22.12 or newer.
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Open `http://127.0.0.1:8787`.
+
+For development, `npm run dev` starts Vite on port 5173 and the API proxy on port 8787. Vite forwards `/api` to the proxy.
+
+To host it in Docker:
+
+```bash
+docker compose up --build -d
+```
+
+Open `http://127.0.0.1:3000`. Set `MEMBRA_PORT` to use another host port. The container serves the app and the AI proxy; it does not store diary data.
+
+Membra has no server-side user accounts. If you put it on the public internet, put authentication in front of it at your reverse proxy. The AI endpoint accepts the provider URL and key from the browser, so an open instance is an open proxy.
+
+Camera capture and home-screen installation on phones need HTTPS, except on `localhost`. Terminate TLS with Caddy, nginx, Traefik or Tailscale Serve.
+
+### Environment
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `8787` | Port for the Node server |
+| `HOST` | `0.0.0.0` | Address the Node server listens on |
+
+## Connect a model
+
+Open **You → AI model**. Pick a provider preset or enter any endpoint that implements `POST /chat/completions` with OpenAI-style image content. Set the model name and API key. Local models that do not need a key can use the Ollama preset or a custom endpoint.
+
+The browser sends the request to `/api/ai/chat` on your Membra server. The server adds the provider URL and key to the upstream request and returns the answer. It does not log requests, write the key to disk or store your diary. If you deploy behind a reverse proxy, that proxy may log request metadata; configure it accordingly.
+
+The estimate request includes the meal photo and description only when you press Estimate. Nothing is sent while you are writing or choosing a photo.
+
+## Data
+
+- Meals, weights, targets, settings and 360 px meal thumbnails are stored in IndexedDB under `membra`.
+- A JSON copy is written to `localStorage` under `membra:state` so a reload never races the database write. The copy is updated synchronously. If localStorage fills up, photos are left out of that copy.
+- Exporting writes a readable JSON file named `membra-backup-YYYY-MM-DD.json`. The API key is removed.
+- Importing replaces the current diary, targets and units. If the file has no API key, the key already on this device is kept.
+- Clearing site data or uninstalling the browser removes everything. Keep an exported backup.
+
+## Development
+
+```bash
+npm run dev          # Vite plus the API proxy
+npm run build        # type check and production build
+npm start            # serve dist and /api on port 8787
+npm test             # nutrition, parser, backup and unit tests
+npm run test:server  # AI proxy tests
+npm run test:e2e     # Playwright tests against a production build
+npm run check        # type check, unit tests, proxy tests and build
+```
+
+Playwright needs a Chromium browser the first time:
+
+```bash
+npx playwright install chromium
+```
+
+### Stack
+
+React 19, TypeScript, Vite 7, Workbox through `vite-plugin-pwa`, and a Node HTTP server with no runtime dependencies. The UI is custom CSS on bundled Fraunces, Atkinson Hyperlegible and DM Mono. No fonts or assets come from a CDN.
+
+### Layout
+
+```text
+src/
+  components/   sheets, entry rows, model form, confirmations
+  flows/        add, capture, entry detail, weight and target sheets
+  lib/          nutrition math, local storage, AI parsing, food library, backups
+  screens/      Today, Diary, Trends, You
+server/
+  index.mjs     static app, health endpoint, AI proxy
+  ai-proxy.mjs  OpenAI-compatible forwarding and errors
+e2e/            Playwright flows for logging, AI, settings, offline and small screens
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

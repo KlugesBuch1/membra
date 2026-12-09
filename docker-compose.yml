@@ -1,0 +1,9 @@
+services:
+  membra:
+    build: .
+    image: membra:local
+    restart: unless-stopped
+    ports:
+      - "${MEMBRA_PORT:-3000}:8080"
+    environment:
+      PORT: 8080

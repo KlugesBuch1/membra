@@ -2,6 +2,11 @@
   "name": "membra",
   "private": true,
   "version": "0.1.0",
+  "description": "A local-first food journal with AI meal estimates, macros and micronutrients.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n web,api \"vite\" \"node --watch server/index.mjs\"",
@@ -9,8 +14,9 @@
     "start": "node server/index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:server": "node --test server/ai-proxy.test.mjs",
     "test:e2e": "playwright test",
-    "check": "tsc --noEmit && vitest run && vite build"
+    "check": "tsc --noEmit && vitest run && npm run test:server && vite build"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",

@@ -243,6 +243,7 @@
 }
 
 .capture-model button {
+  min-height: 44px;
   margin-left: auto;
   padding: 8px 0;
   border: 0;
@@ -672,7 +673,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.review-section-head h4 {
+.review-section-head h3 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.25rem;
@@ -744,7 +745,7 @@
 
 .review-item__amount input {
   width: 66px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 2px 5px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -776,8 +777,8 @@
 .review-item__side button {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;

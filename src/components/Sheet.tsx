@@ -46,6 +46,7 @@ export function Sheet({
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    document.getElementById("root")?.setAttribute("inert", "");
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -78,6 +79,7 @@ export function Sheet({
       document.removeEventListener("keydown", onKeyDown);
       document.documentElement.style.overflow = previousOverflow;
       document.body.style.overflow = previousBodyOverflow;
+      document.getElementById("root")?.removeAttribute("inert");
       active?.focus();
     };
   }, [open]);

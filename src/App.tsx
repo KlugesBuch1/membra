@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   Aperture,
-  ArrowRight,
   BookOpen,
   ChartNoAxesColumnIncreasing,
   CircleUserRound,
@@ -17,8 +16,12 @@ import { AddMealSheet } from "./flows/AddMealSheet";
 import { CaptureMealSheet } from "./flows/CaptureMealSheet";
 import { EntrySheet } from "./flows/EntrySheet";
 import { MicroSheet } from "./flows/MicroSheet";
+import { WeightSheet } from "./flows/WeightSheet";
 import { Today } from "./screens/Today";
 import { Diary } from "./screens/Diary";
+import { Trends } from "./screens/Trends";
+import { You } from "./screens/You";
+import { useInstallPrompt } from "./lib/useInstallPrompt";
 
 type Tab = "today" | "diary" | "trends" | "you";
 
@@ -132,7 +135,7 @@ function Toast() {
 
 function Opening() {
   return (
-    <div className="opening">
+    <div className="opening" role="status" aria-live="polite">
       <div className="opening__brand">
         <Wordmark />
         <span className="eyebrow">Opening your diary</span>
@@ -146,53 +149,15 @@ function Opening() {
   );
 }
 
-function TrendsPlaceholder() {
-  return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <span className="eyebrow">The longer view</span>
-          <h1>Trends</h1>
-        </div>
-      </header>
-      <div className="placeholder-panel">
-        <ChartNoAxesColumnIncreasing size={28} strokeWidth={1.5} aria-hidden="true" />
-        <h2>Evidence builds slowly</h2>
-        <p>Log a few days and this page will show the shape of your week.</p>
-      </div>
-    </div>
-  );
-}
-
-function YouPlaceholder() {
-  return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <span className="eyebrow">Settings</span>
-          <h1>You</h1>
-        </div>
-      </header>
-      <div className="placeholder-panel">
-        <CircleUserRound size={28} strokeWidth={1.5} aria-hidden="true" />
-        <h2>Your targets, model and data</h2>
-        <p>Set your goal, connect a model and take a backup.</p>
-        <button type="button" className="text-button">
-          Open settings
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   const { data, status, saveError } = useMembra();
+  const install = useInstallPrompt();
   const [tab, setTab] = useState<Tab>("today");
   const [addRequest, setAddRequest] = useState<AddRequest | null>(null);
   const [captureRequest, setCaptureRequest] = useState<AddRequest | null>(null);
   const [entryId, setEntryId] = useState<string | null>(null);
   const [microsOpen, setMicrosOpen] = useState(false);
+  const [weightOpen, setWeightOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -260,8 +225,8 @@ export default function App() {
               onOpenEntry={openEntry}
             />
           ) : null}
-          {tab === "trends" ? <TrendsPlaceholder /> : null}
-          {tab === "you" ? <YouPlaceholder /> : null}
+          {tab === "trends" ? <Trends onOpenWeight={() => setWeightOpen(true)} /> : null}
+          {tab === "you" ? <You install={install} /> : null}
         </main>
 
         <TabBar
@@ -298,6 +263,8 @@ export default function App() {
       />
 
       <EntrySheet entry={selectedEntry} open={Boolean(selectedEntry)} onClose={() => setEntryId(null)} />
+
+      <WeightSheet open={weightOpen} onClose={() => setWeightOpen(false)} />
 
       <MicroSheet open={microsOpen} date={todayKey()} onClose={() => setMicrosOpen(false)} />
 

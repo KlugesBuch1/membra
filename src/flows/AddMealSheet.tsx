@@ -8,6 +8,7 @@ import {
   commonFoodIds,
   foodById,
   foodServing,
+  foods,
   groupCommonFoods,
   searchFoods,
 } from "../lib/foods";
@@ -237,7 +238,7 @@ export function AddMealSheet({
               </span>
               <span>
                 <strong>Search foods</strong>
-                <small>Offline reference values, 78 foods</small>
+                <small>Offline reference values, {foods.length} foods</small>
               </span>
               <ChevronRight size={18} aria-hidden="true" />
             </button>

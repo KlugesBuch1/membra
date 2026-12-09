@@ -18,6 +18,7 @@ import { Sheet } from "../components/Sheet";
 import { AIError, estimateMeal, isAiConfigured } from "../lib/ai";
 import { useMembra } from "../lib/data";
 import { relativeDate } from "../lib/date";
+import { newId } from "../lib/id";
 import { preparePhoto, type PreparedPhoto } from "../lib/image";
 import {
   formatCalories,
@@ -44,11 +45,6 @@ const confidenceLabels: Record<Confidence, string> = {
   medium: "Medium confidence",
   high: "High confidence",
 };
-
-function newId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 function DraftRow({
   item,
@@ -527,7 +523,7 @@ export function CaptureMealSheet({
           {estimate?.note ? <p className="estimate-note">{estimate.note}</p> : null}
 
           <div className="review-section-head">
-            <h4>What the model saw</h4>
+            <h3>What the model saw</h3>
             <span>Adjust grams or remove</span>
           </div>
 

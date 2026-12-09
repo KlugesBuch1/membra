@@ -88,12 +88,15 @@ export async function chatComplete(
     throw new AIError("The server returned an unreadable response.", raw.slice(0, 500));
   }
 
+  const key = config.apiKey.trim();
+  const redact = (value: string) => (key ? value.split(key).join("[hidden]") : value);
+
   if (!response.ok) {
     const message =
       payload && typeof payload === "object" && typeof (payload as { error?: unknown }).error === "string"
         ? (payload as { error: string }).error
         : `The model request failed with HTTP ${response.status}.`;
-    throw new AIError(message, raw.slice(0, 800));
+    throw new AIError(redact(message), redact(raw.slice(0, 800)));
   }
 
   const content = contentOf(payload);

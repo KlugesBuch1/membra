@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AppData, LogEntry, LogItem, Settings, WeightEntry } from "./types";
+import { newId } from "./id";
 import { createEmptyData, clearStoredData, loadAppData, normalizeAppData, saveAppData } from "./storage";
 
 type NewEntry = {
@@ -34,7 +35,6 @@ type MembraValue = {
   removeWeight: (id: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   addRecentFood: (foodId: string) => void;
-  replaceData: (data: AppData) => void;
   importData: (value: unknown) => void;
   clearAll: () => Promise<void>;
   notify: (message: string) => void;
@@ -43,13 +43,6 @@ type MembraValue = {
 };
 
 const MembraContext = createContext<MembraValue | null>(null);
-
-function newId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 export function MembraProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData | null>(null);
@@ -196,14 +189,20 @@ export function MembraProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const replaceData = useCallback((next: AppData) => {
-    setData(next);
-    loaded.current = true;
-  }, []);
-
   const importData = useCallback((value: unknown) => {
     const normalized = normalizeAppData(value);
-    setData(normalized);
+    setData((current) => {
+      if (!normalized.settings.ai.apiKey && current?.settings.ai.apiKey) {
+        return {
+          ...normalized,
+          settings: {
+            ...normalized.settings,
+            ai: { ...normalized.settings.ai, apiKey: current.settings.ai.apiKey },
+          },
+        };
+      }
+      return normalized;
+    });
     loaded.current = true;
     notify(`Imported ${normalized.entries.length} meals.`);
   }, [notify]);
@@ -226,7 +225,6 @@ export function MembraProvider({ children }: { children: ReactNode }) {
     removeWeight,
     updateSettings,
     addRecentFood,
-    replaceData,
     importData,
     clearAll,
     notify,

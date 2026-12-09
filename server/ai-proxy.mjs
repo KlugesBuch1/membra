@@ -110,6 +110,7 @@ export async function proxyChat(payload) {
         max_tokens: 3000,
         stream: false,
       }),
+      redirect: "error",
       signal: AbortSignal.timeout(90000),
     });
   } catch (error) {

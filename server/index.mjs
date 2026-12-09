@@ -39,14 +39,21 @@ function baseHeaders() {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   };
 }
 
-async function resolveFile(pathname) {
-  const safePath = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, "");
+async function resolveFile(pathname, serveIndex) {
+  let safePath;
+  try {
+    safePath = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, "");
+  } catch {
+    return { status: "forbidden" };
+  }
   let filePath = resolve(root, safePath || "index.html");
   if (filePath !== root && !filePath.startsWith(root + sep)) {
-    return null;
+    return { status: "forbidden" };
   }
   try {
     const info = await stat(filePath);
@@ -54,9 +61,10 @@ async function resolveFile(pathname) {
       filePath = join(filePath, "index.html");
     }
     await stat(filePath);
-    return filePath;
+    return { status: "ok", filePath };
   } catch {
-    return join(root, "index.html");
+    if (serveIndex) return { status: "ok", filePath: join(root, "index.html") };
+    return { status: "missing" };
   }
 }
 
@@ -72,6 +80,20 @@ const server = createServer(async (request, response) => {
     if (request.method !== "POST") {
       sendJson(response, 405, { error: "Method not allowed" });
       return;
+    }
+    const origin = request.headers.origin;
+    if (origin) {
+      let originHost = "";
+      try {
+        originHost = new URL(origin).host;
+      } catch {
+        sendJson(response, 403, { error: "Forbidden origin" });
+        return;
+      }
+      if (originHost !== request.headers.host) {
+        sendJson(response, 403, { error: "Forbidden origin" });
+        return;
+      }
     }
     try {
       const payload = await readJsonBody(request);
@@ -97,11 +119,17 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const filePath = await resolveFile(url.pathname);
-  if (!filePath) {
+  const acceptsHtml = String(request.headers.accept || "").includes("text/html");
+  const resolved = await resolveFile(url.pathname, acceptsHtml);
+  if (resolved.status === "forbidden") {
     sendJson(response, 403, { error: "Forbidden" });
     return;
   }
+  if (resolved.status === "missing") {
+    sendJson(response, 404, { error: "Not found" });
+    return;
+  }
+  const filePath = resolved.filePath;
 
   let body;
   try {

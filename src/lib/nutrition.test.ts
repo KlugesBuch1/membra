@@ -10,6 +10,7 @@ import {
   scaleNutrients,
   sumNutrients,
   weeklyWeightChange,
+  weightTrendPerWeek,
 } from "./nutrition";
 import type { GoalProfile, LogEntry, LogItem, Nutrients } from "./types";
 
@@ -144,5 +145,19 @@ describe("weight trends", () => {
       { date: "2026-05-08", weightKg: 79 },
     ]);
     expect(change).toBeCloseTo(-1);
+  });
+
+  it("fits a weekly trend over several weigh-ins", () => {
+    const trend = weightTrendPerWeek([
+      { date: "2026-05-01", weightKg: 80 },
+      { date: "2026-05-08", weightKg: 79.2 },
+      { date: "2026-05-15", weightKg: 78.5 },
+    ]);
+    expect(trend).not.toBeNull();
+    expect(trend!).toBeCloseTo(-0.75, 1);
+  });
+
+  it("returns null when every weigh-in is on the same day", () => {
+    expect(weightTrendPerWeek([{ date: "2026-05-01", weightKg: 80 }])).toBeNull();
   });
 });

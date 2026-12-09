@@ -16,6 +16,7 @@ export default defineConfig({
         background_color: "#f3efe4",
         display: "standalone",
         orientation: "portrait",
+        id: "/",
         start_url: "/",
         scope: "/",
         categories: ["health", "food", "lifestyle"],

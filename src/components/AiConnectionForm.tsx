@@ -81,6 +81,9 @@ export function AiConnectionForm({
       return "That base URL is not a valid URL.";
     }
     if (!model.trim()) return "Add the model name.";
+    if (provider !== "ollama" && provider !== "custom" && !apiKey.trim()) {
+      return "Add the API key for this provider.";
+    }
     return null;
   };
 

@@ -1,3 +1,4 @@
+import { newId } from "./id";
 import { defaultSettings, emptyNutrients } from "./nutrition";
 import type { AppData, LogEntry, LogItem, Nutrients, WeightEntry } from "./types";
 
@@ -35,19 +36,18 @@ function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
-function randomId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 function finite(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 function text(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
+}
+
+function isoTimestamp(value: unknown): string {
+  const raw = text(value);
+  const parsed = raw ? Date.parse(raw) : Number.NaN;
+  return Number.isNaN(parsed) ? new Date().toISOString() : new Date(parsed).toISOString();
 }
 
 function sanitizeNutrients(value: unknown): Nutrients {
@@ -65,7 +65,7 @@ function sanitizeItem(value: unknown): LogItem | null {
   const name = text(item.name).trim();
   if (!name) return null;
   return {
-    id: text(item.id) || randomId(),
+    id: text(item.id) || newId(),
     name,
     grams: Math.max(1, finite(item.grams, 100)),
     per100: sanitizeNutrients(item.per100),
@@ -89,9 +89,9 @@ function sanitizeEntry(value: unknown): LogEntry | null {
     entry.confidence === "low" || entry.confidence === "high" ? entry.confidence : entry.confidence === "medium" ? "medium" : undefined;
   const photo = text(entry.photo);
   return {
-    id: text(entry.id) || randomId(),
+    id: text(entry.id) || newId(),
     date: text(entry.date),
-    createdAt: text(entry.createdAt) || new Date().toISOString(),
+    createdAt: isoTimestamp(entry.createdAt),
     meal,
     title: text(entry.title).trim() || items[0].name,
     items,
@@ -108,10 +108,10 @@ function sanitizeWeight(value: unknown): WeightEntry | null {
   const weightKg = finite(weight.weightKg);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text(weight.date)) || weightKg <= 0) return null;
   return {
-    id: text(weight.id) || randomId(),
+    id: text(weight.id) || newId(),
     date: text(weight.date),
     weightKg,
-    createdAt: text(weight.createdAt) || new Date().toISOString(),
+    createdAt: isoTimestamp(weight.createdAt),
   };
 }
 

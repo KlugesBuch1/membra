@@ -69,6 +69,18 @@ select {
   font: inherit;
 }
 
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 button {
   color: inherit;
 }
@@ -751,6 +763,21 @@ main {
   color: var(--paper);
 }
 
+.tabbar__item:focus-visible,
+.tabbar__capture:focus-visible {
+  outline-color: var(--signal);
+}
+
+.capture-card:focus-visible,
+.add-menu__capture:focus-visible,
+.button--accent:focus-visible {
+  outline-color: var(--ink);
+}
+
+.goal-suggestion .button:focus-visible {
+  outline-color: var(--accent-deep);
+}
+
 .tabbar__capture {
   display: grid;
   place-items: center;
@@ -963,6 +990,7 @@ main {
 @media (min-width: 1180px) {
   .app-shell {
     grid-template-columns: 232px minmax(0, 700px);
+    justify-content: center;
     gap: 96px;
     width: min(100% - 128px, 1060px);
   }

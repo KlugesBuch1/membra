@@ -11,6 +11,8 @@ import { MembraProvider } from "./lib/data";
 import "./styles.css";
 import "./ui.css";
 import "./capture.css";
+import "./trends.css";
+import "./settings.css";
 
 registerSW({ immediate: true });
 

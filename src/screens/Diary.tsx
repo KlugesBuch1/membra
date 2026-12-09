@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { EntryRow } from "../components/EntryRow";
 import { useMembra } from "../lib/data";
 import {
   addDays,
   dayNumber,
   formatDateLong,
+  formatDateNumeric,
   isToday,
   lastNDays,
   todayKey,
@@ -177,7 +178,7 @@ export function Diary({
 
           <section className="add-another">
             <div>
-              <ArrowLeft size={15} aria-hidden="true" />
+              <Plus size={15} aria-hidden="true" />
               <span>Another meal?</span>
             </div>
             <div className="meal-quick meal-quick--compact">
@@ -193,7 +194,7 @@ export function Diary({
 
       <div className="diary-foot">
         <button type="button" className="text-button" onClick={() => onAdd(date)}>
-          Add to {formatDateLong(date).split(",")[0]}
+          Add to {isToday(date) ? "today" : formatDateNumeric(date)}
           <ArrowRight size={14} aria-hidden="true" />
         </button>
         <span>Everything stays on this device</span>

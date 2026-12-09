@@ -239,6 +239,25 @@ export function weeklyWeightChange(weights: { date: string; weightKg: number }[]
   return ((latest.weightKg - previous.weightKg) / days) * 7;
 }
 
+export function weightTrendPerWeek(weights: { date: string; weightKg: number }[]): number | null {
+  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  if (sorted.length < 2) return null;
+  const start = new Date(`${sorted[0].date}T12:00:00`).getTime();
+  const points = sorted.map((weight) => ({
+    x: (new Date(`${weight.date}T12:00:00`).getTime() - start) / 86400000,
+    y: weight.weightKg,
+  }));
+  const count = points.length;
+  const sumX = points.reduce((total, point) => total + point.x, 0);
+  const sumY = points.reduce((total, point) => total + point.y, 0);
+  const sumXY = points.reduce((total, point) => total + point.x * point.y, 0);
+  const sumXX = points.reduce((total, point) => total + point.x * point.x, 0);
+  const denominator = count * sumXX - sumX * sumX;
+  if (denominator === 0) return null;
+  const slope = (count * sumXY - sumX * sumY) / denominator;
+  return Number.isFinite(slope) ? slope * 7 : null;
+}
+
 export function nutrientLabel(key: NutrientKey): string {
   if (key === "vitaminC") return "Vitamin C";
   if (key === "vitaminD") return "Vitamin D";

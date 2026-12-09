@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import { Sheet } from "../components/Sheet";
 import { useMembra } from "../lib/data";
@@ -53,7 +53,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const [fiber, setFiber] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open || !data) return;
     const profile = data.settings.goal;
     const targets = data.settings.targets;

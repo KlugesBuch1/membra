@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Check, ChevronLeft, PencilLine, Trash2 } from "lucide-react";
 import { Sheet } from "../components/Sheet";
 import { useMembra } from "../lib/data";
@@ -28,13 +28,13 @@ export function EntrySheet({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [draft, setDraft] = useState<LogItem[]>([]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDraft(entry ? entry.items.map((item) => ({ ...item })) : []);
     setEditing(false);
     setConfirmDelete(false);
   }, [entry?.id]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) {
       setEditing(false);
       setConfirmDelete(false);

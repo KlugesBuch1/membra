@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Aperture,
@@ -133,7 +133,7 @@ export function CaptureMealSheet({
   const canEstimate = Boolean(photo || description.trim()) && configured && !preparing;
   const totals = sumNutrients(draft.map((item) => item.nutrients));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     controllerRef.current?.abort();
     setPhase("compose");
@@ -464,7 +464,7 @@ export function CaptureMealSheet({
       ) : null}
 
       {phase === "error" ? (
-        <div className="capture-error">
+        <div className="capture-error" role="alert">
           <span className="capture-error__icon">
             <AlertTriangle size={24} strokeWidth={1.6} aria-hidden="true" />
           </span>
@@ -492,6 +492,9 @@ export function CaptureMealSheet({
 
       {phase === "review" ? (
         <div className="capture-review">
+          <p className="sr-only" role="status">
+            Estimate ready. {draft.length} ingredients, {formatCalories(totals.calories)} kilocalories.
+          </p>
           <div className="capture-review__head">
             {photo ? (
               <img src={photo.thumbnail} alt="" />

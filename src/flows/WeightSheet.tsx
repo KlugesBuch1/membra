@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { Sheet } from "../components/Sheet";
 import { useMembra } from "../lib/data";
@@ -15,7 +15,7 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
   const units = data?.settings.units ?? "metric";
   const existing = data?.weights.find((weight) => weight.date === date);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open || !data) return;
     const today = todayKey();
     const latest = data.weights.find((weight) => weight.date === today);

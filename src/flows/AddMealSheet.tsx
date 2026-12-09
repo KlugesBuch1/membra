@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { Camera, ChevronRight, PencilLine, Search, Sparkles } from "lucide-react";
 import { MealPicker } from "../components/MealPicker";
 import { Sheet } from "../components/Sheet";
@@ -75,7 +75,7 @@ export function AddMealSheet({
   const [quickFat, setQuickFat] = useState("");
   const [quickFiber, setQuickFiber] = useState("");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     setMode(initialMode);
     setMeal(initialMeal ?? mealForTime());

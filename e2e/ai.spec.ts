@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+
+const estimate = {
+  title: "Chicken rice bowl",
+  meal: "lunch",
+  confidence: "high",
+  note: "The dressing and oil are estimated.",
+  items: [
+    {
+      name: "Grilled chicken",
+      grams: 150,
+      calories: 248,
+      protein: 46,
+      carbs: 0,
+      fat: 5,
+      fiber: 0,
+      sugar: 0,
+      sodium: 110,
+      potassium: 380,
+      calcium: 15,
+      iron: 1,
+      vitaminC: 0,
+      vitaminD: 0,
+    },
+    {
+      name: "White rice",
+      grams: 180,
+      calories: 234,
+      protein: 5,
+      carbs: 51,
+      fat: 1,
+      fiber: 1,
+      sugar: 0,
+      sodium: 2,
+      potassium: 60,
+      calcium: 10,
+      iron: 0.6,
+      vitaminC: 0,
+      vitaminD: 0,
+    },
+    {
+      name: "Avocado",
+      grams: 70,
+      calories: 112,
+      protein: 1.4,
+      carbs: 6,
+      fat: 10.3,
+      fiber: 4.7,
+      sugar: 0.5,
+      sodium: 5,
+      potassium: 340,
+      calcium: 8,
+      iron: 0.4,
+      vitaminC: 7,
+      vitaminD: 0,
+    },
+  ],
+};
+
+test("connects a BYOK model, reviews an estimate and logs it", async ({ page }) => {
+  let requestBody: Record<string, unknown> | null = null;
+  await page.route("**/api/ai/chat", async (route) => {
+    requestBody = route.request().postDataJSON();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(estimate) } }],
+      }),
+    });
+  });
+
+  await page.goto("/");
+  await page.locator(".capture-card").click();
+  await expect(page.getByRole("heading", { name: "New meal" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Connect a model", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Connect a model" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Model", exact: true }).fill("google/gemini-2.5-flash");
+  await page.getByLabel(/^API key/).fill("sk-test");
+  await page.getByRole("button", { name: "Save and continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "New meal" })).toBeVisible();
+  await page.getByLabel("Add context").fill("Chicken, white rice and avocado. Homemade dressing.");
+  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Estimating" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible({ timeout: 10000 });
+  expect(requestBody).not.toBeNull();
+  expect(JSON.stringify(requestBody)).toContain("Chicken, white rice and avocado");
+  expect(requestBody).toMatchObject({ model: "google/gemini-2.5-flash" });
+
+  await expect(page.getByLabel("Meal name")).toHaveValue("Chicken rice bowl");
+  await expect(page.getByLabel("Grams for ingredient 1")).toHaveValue("150");
+  await page.getByLabel("Grams for ingredient 1").fill("180");
+  await page.getByRole("button", { name: "Log meal" }).click();
+
+  await expect(page.getByRole("status")).toContainText("added");
+  await expect(page.locator(".log-row").filter({ hasText: "Chicken rice bowl" })).toBeVisible();
+  await page.locator(".log-row").filter({ hasText: "Chicken rice bowl" }).click();
+  await expect(page.getByRole("heading", { name: "Meal detail" })).toBeVisible();
+  await expect(page.getByText("AI estimate", { exact: false })).toBeVisible();
+  await expect(page.locator(".estimate-note")).toBeVisible();
+});

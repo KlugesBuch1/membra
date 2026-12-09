@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { ProxyError, proxyChat, readJsonBody } from "./ai-proxy.mjs";
 
 const here = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const root = resolve(here, "..", "dist");
@@ -64,6 +65,25 @@ const server = createServer(async (request, response) => {
 
   if (url.pathname === "/api/health") {
     sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (url.pathname === "/api/ai/chat") {
+    if (request.method !== "POST") {
+      sendJson(response, 405, { error: "Method not allowed" });
+      return;
+    }
+    try {
+      const payload = await readJsonBody(request);
+      const result = await proxyChat(payload);
+      sendJson(response, 200, result);
+    } catch (error) {
+      if (error instanceof ProxyError) {
+        sendJson(response, error.status, { error: error.message });
+      } else {
+        sendJson(response, 500, { error: "The model request failed." });
+      }
+    }
     return;
   }
 

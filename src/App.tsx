@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Aperture,
   ArrowRight,
@@ -7,10 +7,26 @@ import {
   CircleUserRound,
   House,
   Plus,
-  Search,
+  X,
 } from "lucide-react";
+import { useMembra } from "./lib/data";
+import { todayKey } from "./lib/date";
+import { mealForTime } from "./lib/nutrition";
+import type { LogEntry, MealType } from "./lib/types";
+import { AddMealSheet } from "./flows/AddMealSheet";
+import { CaptureMealSheet } from "./flows/CaptureMealSheet";
+import { EntrySheet } from "./flows/EntrySheet";
+import { MicroSheet } from "./flows/MicroSheet";
+import { Today } from "./screens/Today";
+import { Diary } from "./screens/Diary";
 
 type Tab = "today" | "diary" | "trends" | "you";
+
+type AddRequest = {
+  date: string;
+  meal?: MealType;
+  mode?: "menu" | "search" | "portion" | "quick";
+};
 
 const tabs = [
   { id: "today", label: "Today", icon: House },
@@ -18,12 +34,6 @@ const tabs = [
   { id: "trends", label: "Trends", icon: ChartNoAxesColumnIncreasing },
   { id: "you", label: "You", icon: CircleUserRound },
 ] as const;
-
-const macroPreview = [
-  { id: "protein", label: "Protein", value: 0, target: 145, unit: "g" },
-  { id: "carbs", label: "Carbs", value: 0, target: 230, unit: "g" },
-  { id: "fat", label: "Fat", value: 0, target: 70, unit: "g" },
-];
 
 function Wordmark() {
   return (
@@ -34,7 +44,15 @@ function Wordmark() {
   );
 }
 
-function ShellNav({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+function ShellNav({
+  tab,
+  onChange,
+  onAdd,
+}: {
+  tab: Tab;
+  onChange: (tab: Tab) => void;
+  onAdd: () => void;
+}) {
   return (
     <nav className="rail-nav" aria-label="Main navigation">
       {tabs.map(({ id, label, icon: Icon }) => (
@@ -49,7 +67,7 @@ function ShellNav({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void })
           <span>{label}</span>
         </button>
       ))}
-      <button type="button" className="rail-nav__capture">
+      <button type="button" className="rail-nav__capture" onClick={onAdd}>
         <Aperture size={18} strokeWidth={1.8} aria-hidden="true" />
         <span>Add a meal</span>
       </button>
@@ -57,7 +75,15 @@ function ShellNav({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void })
   );
 }
 
-function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+function TabBar({
+  tab,
+  onChange,
+  onAdd,
+}: {
+  tab: Tab;
+  onChange: (tab: Tab) => void;
+  onAdd: () => void;
+}) {
   return (
     <nav className="tabbar" aria-label="Main navigation">
       {tabs.slice(0, 2).map(({ id, label, icon: Icon }) => (
@@ -72,7 +98,7 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
           <span>{label}</span>
         </button>
       ))}
-      <button type="button" className="tabbar__capture" aria-label="Add a meal">
+      <button type="button" className="tabbar__capture" aria-label="Add a meal" onClick={onAdd}>
         <Plus size={25} strokeWidth={2} aria-hidden="true" />
       </button>
       {tabs.slice(2).map(({ id, label, icon: Icon }) => (
@@ -91,171 +117,36 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
   );
 }
 
-function MacroRow({
-  label,
-  value,
-  target,
-  unit,
-}: {
-  label: string;
-  value: number;
-  target: number;
-  unit: string;
-}) {
-  const amount = Math.min(100, Math.round((value / target) * 100));
+function Toast() {
+  const { toast, dismissToast } = useMembra();
+  if (!toast) return null;
   return (
-    <div className="macro">
-      <div className="macro__top">
-        <span>{label}</span>
-        <span className="macro__value">
-          {value}
-          <span> / {target}{unit}</span>
-        </span>
-      </div>
-      <div className="macro__track" aria-hidden="true">
-        <span style={{ width: `${amount}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function EnergyCard() {
-  return (
-    <section className="energy" aria-label="Energy budget">
-      <div className="energy__topline">
-        <span className="eyebrow">Daily budget</span>
-        <span className="energy__target">2,100 kcal</span>
-      </div>
-      <div className="energy__figures">
-        <div>
-          <span className="energy__number">0</span>
-          <span className="energy__eaten">kcal eaten</span>
-        </div>
-        <div className="energy__left">
-          <span className="energy__left-value">2,100</span>
-          <span className="energy__left-label">left today</span>
-        </div>
-      </div>
-      <div className="ruler" aria-hidden="true">
-        <span className="ruler__fill" style={{ width: "0%" }} />
-        <span className="ruler__ticks" />
-      </div>
-      <div className="energy__footer">
-        <span>0% of target</span>
-        <span>Protein first</span>
-      </div>
-    </section>
-  );
-}
-
-function EmptyDay({ onAdd }: { onAdd: () => void }) {
-  return (
-    <div className="empty-day">
-      <span className="empty-day__number">01</span>
-      <div>
-        <h3>Nothing logged yet</h3>
-        <p>A photo, a description or a quick search. Start wherever the meal is.</p>
-      </div>
-      <button type="button" className="button button--ink button--small" onClick={onAdd}>
-        Log a meal
-        <ArrowRight size={16} aria-hidden="true" />
+    <div className="toast" role="status" aria-live="polite">
+      <span>{toast}</span>
+      <button type="button" onClick={dismissToast} aria-label="Dismiss message">
+        <X size={15} aria-hidden="true" />
       </button>
     </div>
   );
 }
 
-function Today({ onAdd }: { onAdd: () => void }) {
-  const today = new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
-
+function Opening() {
   return (
-    <div className="page page--today">
-      <header className="page-head">
-        <div>
-          <span className="eyebrow">{today}</span>
-          <h1>Today</h1>
-        </div>
-        <button type="button" className="icon-button" aria-label="Search foods">
-          <Search size={20} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-      </header>
-
-      <EnergyCard />
-
-      <section className="macros" aria-label="Macronutrients">
-        {macroPreview.map((macro) => (
-          <MacroRow key={macro.id} {...macro} />
-        ))}
-      </section>
-
-      <button type="button" className="capture-card" onClick={onAdd}>
-        <span className="capture-card__copy">
-          <span className="eyebrow">AI meal scan</span>
-          <span className="capture-card__title">Photograph the plate.</span>
-          <span className="capture-card__body">
-            Your model estimates the food. You check every number before it lands.
-          </span>
-          <span className="capture-card__action">
-            Open the camera
-            <ArrowRight size={16} aria-hidden="true" />
-          </span>
-        </span>
-        <span className="capture-card__lens" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
-      </button>
-
-      <section className="section">
-        <div className="section__head">
-          <h2>The day so far</h2>
-          <span className="section__note">0 meals</span>
-        </div>
-        <EmptyDay onAdd={onAdd} />
-      </section>
-
-      <section className="section">
-        <div className="section__head">
-          <h2>Micronutrients</h2>
-          <button type="button" className="text-button">
-            All eight
-            <ArrowRight size={14} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="micro-strip">
-          <div className="micro-strip__empty">Your mineral and vitamin coverage will appear here.</div>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function Diary() {
-  return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <span className="eyebrow">Wednesday, 13 May</span>
-          <h1>Diary</h1>
-        </div>
-        <button type="button" className="button button--ink button--small">
-          Copy day
-        </button>
-      </header>
-      <div className="placeholder-panel">
-        <BookOpen size={28} strokeWidth={1.5} aria-hidden="true" />
-        <h2>The daily record</h2>
-        <p>Meals, portions and the day's totals will live here.</p>
+    <div className="opening">
+      <div className="opening__brand">
+        <Wordmark />
+        <span className="eyebrow">Opening your diary</span>
+      </div>
+      <div className="opening__lines" aria-hidden="true">
+        <span />
+        <span />
+        <span />
       </div>
     </div>
   );
 }
 
-function Trends() {
+function TrendsPlaceholder() {
   return (
     <div className="page">
       <header className="page-head">
@@ -273,7 +164,7 @@ function Trends() {
   );
 }
 
-function You() {
+function YouPlaceholder() {
   return (
     <div className="page">
       <header className="page-head">
@@ -285,15 +176,41 @@ function You() {
       <div className="placeholder-panel">
         <CircleUserRound size={28} strokeWidth={1.5} aria-hidden="true" />
         <h2>Your targets, model and data</h2>
-        <p>Sensible defaults for now. Everything will stay on this device.</p>
+        <p>Set your goal, connect a model and take a backup.</p>
+        <button type="button" className="text-button">
+          Open settings
+          <ArrowRight size={14} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );
 }
 
 export default function App() {
+  const { data, status, saveError } = useMembra();
   const [tab, setTab] = useState<Tab>("today");
-  const openAdd = () => undefined;
+  const [addRequest, setAddRequest] = useState<AddRequest | null>(null);
+  const [captureRequest, setCaptureRequest] = useState<AddRequest | null>(null);
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const [microsOpen, setMicrosOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = `${tabs.find((item) => item.id === tab)?.label ?? "Today"} · Membra`;
+  }, [tab]);
+
+  if (status === "loading" || !data) return <Opening />;
+
+  const openAdd = (request: AddRequest = { date: todayKey() }) => setAddRequest(request);
+  const openCapture = (request: AddRequest = { date: todayKey(), meal: mealForTime() }) => {
+    setAddRequest(null);
+    setCaptureRequest(request);
+  };
+  const selectedEntry: LogEntry | null = entryId ? data.entries.find((entry) => entry.id === entryId) ?? null : null;
+
+  const openEntry = (entry: LogEntry) => {
+    setEntryId(entry.id);
+  };
 
   return (
     <div className="app-shell">
@@ -302,7 +219,11 @@ export default function App() {
           <Wordmark />
           <p>Food, measured.</p>
         </div>
-        <ShellNav tab={tab} onChange={setTab} />
+        <ShellNav
+          tab={tab}
+          onChange={setTab}
+          onAdd={() => openAdd({ date: todayKey(), meal: mealForTime() })}
+        />
         <div className="rail__foot">
           <span className="rail__status" aria-hidden="true" />
           Local to this device
@@ -318,14 +239,69 @@ export default function App() {
         </header>
 
         <main>
-          {tab === "today" && <Today onAdd={openAdd} />}
-          {tab === "diary" && <Diary />}
-          {tab === "trends" && <Trends />}
-          {tab === "you" && <You />}
+          {saveError ? (
+            <div className="save-warning" role="alert">
+              Changes are not saving. Export a backup from You before closing the app.
+            </div>
+          ) : null}
+          {tab === "today" ? (
+            <Today
+              onAdd={(meal) => openAdd({ date: todayKey(), meal })}
+              onSearch={() => openAdd({ date: todayKey(), mode: "search" })}
+              onCapture={() => openCapture({ date: todayKey(), meal: mealForTime() })}
+              onOpenEntry={openEntry}
+              onOpenDiary={() => setTab("diary")}
+              onOpenMicros={() => setMicrosOpen(true)}
+            />
+          ) : null}
+          {tab === "diary" ? (
+            <Diary
+              onAdd={(date, meal) => openAdd({ date, meal })}
+              onOpenEntry={openEntry}
+            />
+          ) : null}
+          {tab === "trends" ? <TrendsPlaceholder /> : null}
+          {tab === "you" ? <YouPlaceholder /> : null}
         </main>
 
-        <TabBar tab={tab} onChange={setTab} />
+        <TabBar
+          tab={tab}
+          onAdd={() => openAdd({ date: todayKey(), meal: mealForTime() })}
+          onChange={(next) => {
+            if (next === tab) {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+            setTab(next);
+          }}
+        />
       </div>
+
+      <AddMealSheet
+        open={Boolean(addRequest)}
+        date={addRequest?.date ?? todayKey()}
+        initialMeal={addRequest?.meal}
+        initialMode={addRequest?.mode}
+        onClose={() => setAddRequest(null)}
+        onOpenCapture={() =>
+          openCapture({
+            date: addRequest?.date ?? todayKey(),
+            meal: addRequest?.meal ?? mealForTime(),
+          })
+        }
+      />
+
+      <CaptureMealSheet
+        open={Boolean(captureRequest)}
+        date={captureRequest?.date ?? todayKey()}
+        initialMeal={captureRequest?.meal}
+        onClose={() => setCaptureRequest(null)}
+      />
+
+      <EntrySheet entry={selectedEntry} open={Boolean(selectedEntry)} onClose={() => setEntryId(null)} />
+
+      <MicroSheet open={microsOpen} date={todayKey()} onClose={() => setMicrosOpen(false)} />
+
+      <Toast />
     </div>
   );
 }

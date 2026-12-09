@@ -6,10 +6,10 @@
   --surface-soft: #f7f2e6;
   --ink: #1c1e18;
   --ink-soft: #5f6255;
-  --ink-faint: #8e8d7d;
+  --ink-faint: #686858;
   --line: #d8d0bd;
   --line-strong: #bcb29b;
-  --accent: #c64a25;
+  --accent: #bd401f;
   --accent-deep: #9c3518;
   --accent-wash: #f3d7c9;
   --signal: #dce68f;
@@ -279,7 +279,7 @@ main {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(243, 239, 228, 0.58);
+  color: rgba(243, 239, 228, 0.62);
 }
 
 .energy__left {
@@ -305,7 +305,7 @@ main {
   font-size: 0.58rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: rgba(243, 239, 228, 0.58);
+  color: rgba(243, 239, 228, 0.62);
 }
 
 .ruler {
@@ -346,7 +346,7 @@ main {
   font-size: 0.58rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(243, 239, 228, 0.48);
+  color: rgba(243, 239, 228, 0.58);
 }
 
 .macros {
@@ -444,7 +444,7 @@ main {
 }
 
 .capture-card .eyebrow {
-  color: rgba(251, 248, 239, 0.64);
+  color: var(--surface);
 }
 
 .capture-card__title {
@@ -460,9 +460,9 @@ main {
 .capture-card__body {
   max-width: 24rem;
   margin-top: 9px;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   line-height: 1.42;
-  color: rgba(251, 248, 239, 0.78);
+  color: var(--surface);
 }
 
 .capture-card__action {
@@ -625,6 +625,7 @@ main {
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
 }
@@ -733,7 +734,7 @@ main {
   border: 0;
   border-radius: 16px;
   background: transparent;
-  color: rgba(243, 239, 228, 0.5);
+  color: rgba(243, 239, 228, 0.62);
   cursor: pointer;
   transition: color 160ms ease, background 160ms ease;
 }
@@ -981,3 +982,4 @@ main {
     transition-duration: 0.01ms !important;
   }
 }
+

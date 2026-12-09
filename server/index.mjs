@@ -1,0 +1,117 @@
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, join, normalize, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const here = resolve(fileURLToPath(new URL(".", import.meta.url)));
+const root = resolve(here, "..", "dist");
+const port = Number(process.env.PORT || 8787);
+const host = process.env.HOST || "0.0.0.0";
+
+const types = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
+
+const compressible = new Set([".css", ".html", ".js", ".json", ".svg", ".webmanifest"]);
+
+function sendJson(response, status, value) {
+  response.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  response.end(JSON.stringify(value));
+}
+
+function baseHeaders() {
+  return {
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+  };
+}
+
+async function resolveFile(pathname) {
+  const safePath = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, "");
+  let filePath = resolve(root, safePath || "index.html");
+  if (filePath !== root && !filePath.startsWith(root + sep)) {
+    return null;
+  }
+  try {
+    const info = await stat(filePath);
+    if (info.isDirectory()) {
+      filePath = join(filePath, "index.html");
+    }
+    await stat(filePath);
+    return filePath;
+  } catch {
+    return join(root, "index.html");
+  }
+}
+
+const server = createServer(async (request, response) => {
+  const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
+
+  if (url.pathname === "/api/health") {
+    sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (url.pathname.startsWith("/api/")) {
+    sendJson(response, 404, { error: "Not found" });
+    return;
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    sendJson(response, 405, { error: "Method not allowed" });
+    return;
+  }
+
+  const filePath = await resolveFile(url.pathname);
+  if (!filePath) {
+    sendJson(response, 403, { error: "Forbidden" });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readFile(filePath);
+  } catch {
+    sendJson(response, 404, { error: "Not found" });
+    return;
+  }
+
+  const extension = extname(filePath);
+  const headers = {
+    ...baseHeaders(),
+    "Content-Type": types[extension] || "application/octet-stream",
+    "Cache-Control": filePath.endsWith("index.html")
+      ? "no-cache"
+      : filePath.endsWith("sw.js")
+        ? "no-cache"
+        : "public, max-age=31536000, immutable",
+  };
+
+  if (compressible.has(extension) && String(request.headers["accept-encoding"] || "").includes("gzip")) {
+    body = gzipSync(body);
+    headers["Content-Encoding"] = "gzip";
+  }
+
+  headers["Content-Length"] = String(body.byteLength);
+  response.writeHead(200, headers);
+  response.end(request.method === "HEAD" ? undefined : body);
+});
+
+server.listen(port, host, () => {
+  console.log(`membra is running at http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}`);
+});

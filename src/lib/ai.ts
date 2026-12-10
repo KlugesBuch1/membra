@@ -233,7 +233,6 @@ The JSON shape must be exactly:
       "carbs": 0,
       "fat": 0,
       "fiber": 0,
-      "sugar": 0,
       "sodium": 0,
       "potassium": 0,
       "calcium": 0,

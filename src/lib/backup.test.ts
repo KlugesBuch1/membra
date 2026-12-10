@@ -33,7 +33,6 @@ describe("backups", () => {
             carbs: 18,
             fat: 3,
             fiber: 2,
-            sugar: 3,
             sodium: 300,
             potassium: 200,
             calcium: 20,

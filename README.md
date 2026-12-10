@@ -9,7 +9,7 @@ Membra is a self-hostable PWA. The diary lives in the browser. The model key sta
 - Estimate meals from a photo, a description, or both through any OpenAI-compatible endpoint with vision support.
 - Review every ingredient and gram before logging. Remove what the model got wrong.
 - Track calories, protein, carbs and fat against editable targets.
-- Track fiber, sugar, sodium, potassium, calcium, iron, vitamin C and vitamin D.
+- Track fiber, sodium, potassium, calcium, iron, vitamin C and vitamin D.
 - See 7-day or 30-day intake, weight trend and average nutrient coverage.
 - Search a small built-in food library offline, or log a meal from numbers you already know.
 - Keep meals, weights, targets and photos in IndexedDB with a local mirror for instant reloads.

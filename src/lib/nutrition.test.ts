@@ -24,7 +24,6 @@ const item: LogItem = {
     carbs: 0,
     fat: 3.6,
     fiber: 0,
-    sugar: 0,
     sodium: 74,
     potassium: 256,
     calcium: 15,

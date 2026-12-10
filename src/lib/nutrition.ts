@@ -16,7 +16,6 @@ export const nutrientKeys: NutrientKey[] = [
   "carbs",
   "fat",
   "fiber",
-  "sugar",
   "sodium",
   "potassium",
   "calcium",
@@ -34,7 +33,6 @@ export const microDefinitions: {
   direction: "goal" | "limit";
 }[] = [
   { key: "fiber", label: "Fiber", short: "Fiber", unit: "g", decimals: 0, direction: "goal" },
-  { key: "sugar", label: "Sugar", short: "Sugar", unit: "g", decimals: 0, direction: "limit" },
   { key: "sodium", label: "Sodium", short: "Sodium", unit: "mg", decimals: 0, direction: "limit" },
   { key: "potassium", label: "Potassium", short: "Potassium", unit: "mg", decimals: 0, direction: "goal" },
   { key: "calcium", label: "Calcium", short: "Calcium", unit: "mg", decimals: 0, direction: "goal" },
@@ -59,7 +57,6 @@ export function emptyNutrients(): Nutrients {
     carbs: 0,
     fat: 0,
     fiber: 0,
-    sugar: 0,
     sodium: 0,
     potassium: 0,
     calcium: 0,
@@ -146,7 +143,6 @@ export function calculateTargets(goal: GoalProfile): Nutrients {
     carbs,
     fat,
     fiber: Math.round((calories / 1000) * 14),
-    sugar: 50,
     sodium: 2300,
     potassium: 3500,
     calcium: 1000,

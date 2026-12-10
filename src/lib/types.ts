@@ -4,7 +4,6 @@ export type Nutrients = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar: number;
   sodium: number;
   potassium: number;
   calcium: number;

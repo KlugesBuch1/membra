@@ -1,11 +1,12 @@
-import { entryNutrients, formatCalories, formatNutrientValue, mealLabels } from "../lib/nutrition";
+import { entryNutrients, formatCalories, formatNutrientValue } from "../lib/nutrition";
 import { formatTime } from "../lib/date";
 import type { LogEntry } from "../lib/types";
 
 export function EntryRow({ entry, onClick }: { entry: LogEntry; onClick: () => void }) {
   const totals = entryNutrients(entry);
   const time = formatTime(entry.createdAt);
-  const itemNote = entry.items.length === 1 ? entry.items[0].name : `${entry.items.length} ingredients`;
+  const grams = Math.round(entry.items.reduce((total, item) => total + item.grams, 0));
+  const itemNote = entry.items.length === 1 ? `${grams} g` : `${entry.items.length} ingredients`;
 
   return (
     <button type="button" className="log-row" onClick={onClick}>
@@ -20,7 +21,7 @@ export function EntryRow({ entry, onClick }: { entry: LogEntry; onClick: () => v
         <span className="log-row__title">{entry.title}</span>
         <span className="log-row__meta">
           {entry.photo ? `${time} · ` : ""}
-          {mealLabels[entry.meal]} · {itemNote}
+          {itemNote}
         </span>
         <span className="log-row__macros">
           {formatNutrientValue(totals.protein)}p · {formatNutrientValue(totals.carbs)}c ·{" "}

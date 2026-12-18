@@ -20,7 +20,7 @@ test("the installed shell opens offline", async ({ page, context }) => {
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
-  await page.getByRole("button", { name: "Diary", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Diary" })).toBeVisible();
+  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
   await context.setOffline(false);
 });

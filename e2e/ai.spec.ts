@@ -69,7 +69,8 @@ test("connects a BYOK model, reviews an estimate and logs it", async ({ page }) 
   });
 
   await page.goto("/");
-  await page.locator(".capture-card").click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await page.locator(".add-menu__capture").click();
   await expect(page.getByRole("heading", { name: "New meal" })).toBeVisible();
 
   await page.getByRole("button", { name: "Connect a model", exact: true }).click();
@@ -132,8 +133,9 @@ test("connects DeepSeek with reasoning and leaves it off for other models", asyn
   await page.getByRole("button", { name: "Save model" }).click();
   await expect(page.locator(".ai-status")).toContainText("deepseek-flash · reasoning");
 
-  await page.getByRole("button", { name: "Today", exact: true }).click();
-  await page.locator(".capture-card").click();
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await page.locator(".add-menu__capture").click();
   await page.getByLabel("Add context").fill("Oatmeal with blueberries.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
@@ -150,8 +152,9 @@ test("connects DeepSeek with reasoning and leaves it off for other models", asyn
   await page.getByRole("button", { name: "Save model" }).click();
   await expect(page.locator(".ai-status")).not.toContainText("reasoning");
 
-  await page.getByRole("button", { name: "Today", exact: true }).click();
-  await page.locator(".capture-card").click();
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await page.locator(".add-menu__capture").click();
   await page.getByLabel("Add context").fill("Oatmeal with blueberries.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
@@ -177,7 +180,8 @@ test("keeps a failed estimate out of the diary and can retry", async ({ page }) 
   });
 
   await page.goto("/");
-  await page.locator(".capture-card").click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await page.locator(".add-menu__capture").click();
   await page.getByRole("button", { name: "Connect a model", exact: true }).click();
   await page.getByRole("textbox", { name: "Model", exact: true }).fill("google/gemini-2.5-flash");
   await page.getByLabel(/^API key/).fill("sk-test");
@@ -188,9 +192,10 @@ test("keeps a failed estimate out of the diary and can retry", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Estimate failed" })).toBeVisible();
   await expect(page.locator(".capture-error > p").first()).toContainText("The provider rejected the request.");
   await page.keyboard.press("Escape");
-  await expect(page.getByText("Nothing logged yet")).toBeVisible();
+  await expect(page.locator(".log-row")).toHaveCount(0);
 
-  await page.locator(".capture-card").click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await page.locator(".add-menu__capture").click();
   fail = false;
   await page.getByLabel("Add context").fill("A bowl of rice and chicken.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();

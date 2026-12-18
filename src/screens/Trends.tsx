@@ -133,15 +133,11 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
     <div className="page page--trends">
       <header className="page-head">
         <div>
-          <span className="eyebrow">The longer view</span>
-          <h1>Trends</h1>
+          <h1>Progress</h1>
+          <p className="page-head__date">
+            {formatDateNumeric(days[0])} – {formatDateNumeric(days[days.length - 1])}
+          </p>
         </div>
-        <button type="button" className="button button--outline button--small" onClick={onOpenWeight}>
-          Log weight
-        </button>
-      </header>
-
-      <div className="trends-toolbar">
         <div className="range-switch" role="group" aria-label="Chart range">
           {ranges.map((option) => (
             <button
@@ -151,44 +147,23 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
               aria-pressed={range === option}
               onClick={() => setRange(option)}
             >
-              {option} days
+              {option}d
             </button>
           ))}
         </div>
-        <span className="trends-toolbar__range">
-          {formatDateNumeric(days[0])} — {formatDateNumeric(days[days.length - 1])}
-        </span>
-      </div>
+      </header>
 
-      <section className="trend-stats" aria-label="Range summary">
-        <div>
-          <span>Logged</span>
-          <strong>
-            {logged.length}
-            <small>/{range}</small>
-          </strong>
-        </div>
-        <div>
-          <span>Daily average</span>
-          <strong>{logged.length ? formatCalories(averageCalories) : "—"}</strong>
-          <small>kcal</small>
-        </div>
-        <div>
-          <span>Protein hit</span>
-          <strong>
-            {logged.length ? proteinHits : "—"}
-            {logged.length ? <small>/{logged.length}</small> : null}
-          </strong>
-        </div>
-      </section>
+      <p className="lead">{weekNote}</p>
 
       <section className="intake-panel" aria-labelledby="intake-heading">
         <div className="panel-head">
           <div>
-            <span className="eyebrow">Intake</span>
-            <h2 id="intake-heading">Calories against target</h2>
+            <h2 id="intake-heading">Calories</h2>
+            <span className="panel-head__note">
+              {logged.length ? `${formatCalories(averageCalories)} avg · ` : ""}
+              {formatCalories(targets.calories)} target
+            </span>
           </div>
-          <span className="panel-head__note">Dashed line = {formatCalories(targets.calories)} kcal</span>
         </div>
 
         <div className="intake-chart" aria-hidden="true">
@@ -242,7 +217,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
       <section className="weight-panel" aria-labelledby="weight-heading">
         <div className="weight-panel__head">
           <div>
-            <span className="eyebrow">Weight</span>
+            <span className="panel-head__note">Weight</span>
             <h2 id="weight-heading">
               {latestWeight ? (
                 <>
@@ -254,7 +229,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
             </h2>
           </div>
           <button type="button" className="text-button" onClick={onOpenWeight}>
-            Log
+            Log weight
             <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
@@ -319,7 +294,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
           </>
         ) : (
           <div className="weight-empty">
-            <p>A weigh-in makes the energy picture more honest.</p>
+            <p>Log a weight to see the trend.</p>
             <button type="button" className="button button--ink button--small" onClick={onOpenWeight}>
               Log the first weight
             </button>
@@ -330,7 +305,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
       <section className="coverage-section" aria-labelledby="coverage-heading">
         <div className="section__head">
           <h2 id="coverage-heading">Nutrient coverage</h2>
-          <span className="section__note">Average logged day</span>
+          <span className="section__note">Average of logged days</span>
         </div>
         <div className="coverage-grid">
           {microAverages.map(({ definition, average, ratio }) => (
@@ -353,11 +328,6 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
         </div>
       </section>
 
-      <section className="week-note" aria-labelledby="week-note-heading">
-        <span className="eyebrow">What this says</span>
-        <h2 id="week-note-heading">{logged.length ? "The range at a glance." : "No range to read yet."}</h2>
-        <p>{weekNote}</p>
-      </section>
     </div>
   );
 }

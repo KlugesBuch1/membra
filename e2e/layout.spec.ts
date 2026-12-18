@@ -11,12 +11,12 @@ test("the core screens fit a 320 pixel phone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  await page.getByRole("button", { name: "Add a meal" }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.waitForTimeout(300);
   await expectNoHorizontalOverflow(page);
   await page.keyboard.press("Escape");
 
-  for (const tab of ["Diary", "Trends", "You"] as const) {
+  for (const tab of ["Progress", "You"] as const) {
     await page.getByRole("button", { name: tab, exact: true }).click();
     await expect(page.getByRole("heading", { name: tab, exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page);
@@ -32,8 +32,9 @@ test("the core screens fit a 320 pixel phone", async ({ page }) => {
   await expectNoHorizontalOverflow(page);
   await page.keyboard.press("Escape");
 
-  await page.getByRole("button", { name: "Today", exact: true }).click();
-  await page.locator(".capture-card").click();
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await page.locator(".add-menu__capture").click();
   await expect(page.getByRole("heading", { name: "New meal" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

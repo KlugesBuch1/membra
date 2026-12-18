@@ -1,29 +1,21 @@
 import { useEffect, useState } from "react";
-import {
-  Aperture,
-  BookOpen,
-  ChartNoAxesColumnIncreasing,
-  CircleUserRound,
-  House,
-  Plus,
-  X,
-} from "lucide-react";
+import { ChartNoAxesColumnIncreasing, CircleUserRound, NotebookText, Plus, X } from "lucide-react";
 import { useMembra } from "./lib/data";
 import { todayKey } from "./lib/date";
 import { mealForTime } from "./lib/nutrition";
+import { applyTheme, readTheme, type Theme } from "./lib/theme";
 import type { LogEntry, MealType } from "./lib/types";
 import { AddMealSheet } from "./flows/AddMealSheet";
 import { CaptureMealSheet } from "./flows/CaptureMealSheet";
 import { EntrySheet } from "./flows/EntrySheet";
 import { MicroSheet } from "./flows/MicroSheet";
 import { WeightSheet } from "./flows/WeightSheet";
-import { Today } from "./screens/Today";
-import { Diary } from "./screens/Diary";
+import { Journal } from "./screens/Journal";
 import { Trends } from "./screens/Trends";
 import { You } from "./screens/You";
 import { useInstallPrompt } from "./lib/useInstallPrompt";
 
-type Tab = "today" | "diary" | "trends" | "you";
+type Tab = "journal" | "progress" | "you";
 
 type AddRequest = {
   date: string;
@@ -32,9 +24,8 @@ type AddRequest = {
 };
 
 const tabs = [
-  { id: "today", label: "Today", icon: House },
-  { id: "diary", label: "Diary", icon: BookOpen },
-  { id: "trends", label: "Trends", icon: ChartNoAxesColumnIncreasing },
+  { id: "journal", label: "Journal", icon: NotebookText },
+  { id: "progress", label: "Progress", icon: ChartNoAxesColumnIncreasing },
   { id: "you", label: "You", icon: CircleUserRound },
 ] as const;
 
@@ -71,8 +62,8 @@ function ShellNav({
         </button>
       ))}
       <button type="button" className="rail-nav__capture" onClick={onAdd}>
-        <Aperture size={18} strokeWidth={1.8} aria-hidden="true" />
-        <span>Add a meal</span>
+        <Plus size={18} strokeWidth={2.2} aria-hidden="true" />
+        <span>Log a meal</span>
       </button>
     </nav>
   );
@@ -89,7 +80,7 @@ function TabBar({
 }) {
   return (
     <nav className="tabbar" aria-label="Main navigation">
-      {tabs.slice(0, 2).map(({ id, label, icon: Icon }) => (
+      {tabs.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
           type="button"
@@ -97,25 +88,14 @@ function TabBar({
           aria-current={tab === id ? "page" : undefined}
           onClick={() => onChange(id)}
         >
-          <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+          <Icon size={21} strokeWidth={tab === id ? 2.2 : 1.8} aria-hidden="true" />
           <span>{label}</span>
         </button>
       ))}
-      <button type="button" className="tabbar__capture" aria-label="Add a meal" onClick={onAdd}>
-        <Plus size={25} strokeWidth={2} aria-hidden="true" />
+      <button type="button" className="tabbar__capture" onClick={onAdd}>
+        <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
+        <span>Log</span>
       </button>
-      {tabs.slice(2).map(({ id, label, icon: Icon }) => (
-        <button
-          key={id}
-          type="button"
-          className={tab === id ? "tabbar__item is-active" : "tabbar__item"}
-          aria-current={tab === id ? "page" : undefined}
-          onClick={() => onChange(id)}
-        >
-          <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-          <span>{label}</span>
-        </button>
-      ))}
     </nav>
   );
 }
@@ -152,16 +132,22 @@ function Opening() {
 export default function App() {
   const { data, status, saveError } = useMembra();
   const install = useInstallPrompt();
-  const [tab, setTab] = useState<Tab>("today");
+  const [tab, setTab] = useState<Tab>("journal");
+  const [theme, setTheme] = useState<Theme>(() => readTheme());
   const [addRequest, setAddRequest] = useState<AddRequest | null>(null);
   const [captureRequest, setCaptureRequest] = useState<AddRequest | null>(null);
   const [entryId, setEntryId] = useState<string | null>(null);
   const [microsOpen, setMicrosOpen] = useState(false);
+  const [journalDate, setJournalDate] = useState(() => todayKey());
   const [weightOpen, setWeightOpen] = useState(false);
 
   useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = `${tabs.find((item) => item.id === tab)?.label ?? "Today"} · Membra`;
+    document.title = `${tabs.find((item) => item.id === tab)?.label ?? "Journal"} · Membra`;
   }, [tab]);
 
   if (status === "loading" || !data) return <Opening />;
@@ -173,6 +159,11 @@ export default function App() {
   };
   const selectedEntry: LogEntry | null = entryId ? data.entries.find((entry) => entry.id === entryId) ?? null : null;
 
+  const logRequest: AddRequest =
+    tab === "journal" && journalDate !== todayKey()
+      ? { date: journalDate }
+      : { date: todayKey(), meal: mealForTime() };
+
   const openEntry = (entry: LogEntry) => {
     setEntryId(entry.id);
   };
@@ -182,56 +173,40 @@ export default function App() {
       <aside className="rail">
         <div className="rail__brand">
           <Wordmark />
-          <p>Food, measured.</p>
         </div>
         <ShellNav
           tab={tab}
           onChange={setTab}
-          onAdd={() => openAdd({ date: todayKey(), meal: mealForTime() })}
+          onAdd={() => openAdd(logRequest)}
         />
         <div className="rail__foot">
-          <span className="rail__status" aria-hidden="true" />
-          Local to this device
+          <span>Stored only on this device</span>
         </div>
       </aside>
 
       <div className="app-column">
-        <header className="mobile-head">
-          <Wordmark />
-          <span className="mobile-head__date">
-            {new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(new Date())}
-          </span>
-        </header>
-
         <main>
           {saveError ? (
             <div className="save-warning" role="alert">
               Changes are not saving. Export a backup from You before closing the app.
             </div>
           ) : null}
-          {tab === "today" ? (
-            <Today
-              onAdd={(meal) => openAdd({ date: todayKey(), meal })}
-              onSearch={() => openAdd({ date: todayKey(), mode: "search" })}
-              onCapture={() => openCapture({ date: todayKey(), meal: mealForTime() })}
+          {tab === "journal" ? (
+            <Journal
+              date={journalDate}
+              onDateChange={setJournalDate}
+              onAdd={(date, meal) => openAdd({ date, meal })}
               onOpenEntry={openEntry}
-              onOpenDiary={() => setTab("diary")}
               onOpenMicros={() => setMicrosOpen(true)}
             />
           ) : null}
-          {tab === "diary" ? (
-            <Diary
-              onAdd={(date, meal) => openAdd({ date, meal })}
-              onOpenEntry={openEntry}
-            />
-          ) : null}
-          {tab === "trends" ? <Trends onOpenWeight={() => setWeightOpen(true)} /> : null}
-          {tab === "you" ? <You install={install} /> : null}
+          {tab === "progress" ? <Trends onOpenWeight={() => setWeightOpen(true)} /> : null}
+          {tab === "you" ? <You install={install} theme={theme} onThemeChange={setTheme} /> : null}
         </main>
 
         <TabBar
           tab={tab}
-          onAdd={() => openAdd({ date: todayKey(), meal: mealForTime() })}
+          onAdd={() => openAdd(logRequest)}
           onChange={(next) => {
             if (next === tab) {
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -266,7 +241,7 @@ export default function App() {
 
       <WeightSheet open={weightOpen} onClose={() => setWeightOpen(false)} />
 
-      <MicroSheet open={microsOpen} date={todayKey()} onClose={() => setMicrosOpen(false)} />
+      <MicroSheet open={microsOpen} date={journalDate} onClose={() => setMicrosOpen(false)} />
 
       <Toast />
     </div>

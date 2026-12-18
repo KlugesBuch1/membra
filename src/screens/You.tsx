@@ -6,8 +6,9 @@ import {
   Download,
   KeyRound,
   MonitorDown,
+  Moon,
   Ruler,
-  Sparkles,
+  Sun,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import { formatWeight, toDisplayRate, trimNumber, weightUnit } from "../lib/unit
 import { useInstallPrompt } from "../lib/useInstallPrompt";
 import { GoalSheet } from "../flows/GoalSheet";
 import type { AppData, Units } from "../lib/types";
+import type { Theme } from "../lib/theme";
 
 const appVersion = "0.1.0";
 
@@ -31,7 +33,15 @@ function goalLabel(value: "lose" | "maintain" | "gain"): string {
   return "Maintaining";
 }
 
-export function You({ install }: { install: ReturnType<typeof useInstallPrompt> }) {
+export function You({
+  install,
+  theme,
+  onThemeChange,
+}: {
+  install: ReturnType<typeof useInstallPrompt>;
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
+}) {
   const { data, updateSettings, importData, clearAll, notify } = useMembra();
   const [goalOpen, setGoalOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
@@ -109,7 +119,6 @@ export function You({ install }: { install: ReturnType<typeof useInstallPrompt> 
     <div className="page page--you">
       <header className="page-head">
         <div>
-          <span className="eyebrow">Settings</span>
           <h1>You</h1>
         </div>
       </header>
@@ -151,23 +160,9 @@ export function You({ install }: { install: ReturnType<typeof useInstallPrompt> 
 
       <section className="settings-section">
         <div className="settings-heading">
-          <h2>Your day</h2>
-          <span>Targets and measure</span>
+          <h2>Preferences</h2>
         </div>
         <div className="settings-group">
-          <button type="button" className="settings-row settings-row--button" onClick={() => setGoalOpen(true)}>
-            <span className="settings-row__icon">
-              <Sparkles size={17} aria-hidden="true" />
-            </span>
-            <span className="settings-row__main">
-              <strong>Goal and targets</strong>
-              <small>
-                {goalLabel(goal.kind)} · {formatCalories(targets.calories)} kcal
-              </small>
-            </span>
-            <ArrowRight size={17} className="settings-row__end" aria-hidden="true" />
-          </button>
-
           <div className="settings-row settings-row--units">
             <span className="settings-row__icon">
               <Ruler size={17} aria-hidden="true" />
@@ -193,6 +188,28 @@ export function You({ install }: { install: ReturnType<typeof useInstallPrompt> 
               >
                 Imperial
               </button>
+            </div>
+          </div>
+          <div className="settings-row settings-row--units">
+            <span className="settings-row__icon">
+              {theme === "dark" ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
+            </span>
+            <span className="settings-row__main">
+              <strong>Appearance</strong>
+              <small>Saved on this device</small>
+            </span>
+            <div className="unit-switch" role="group" aria-label="Appearance">
+              {(["dark", "light"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={theme === option ? "is-active" : ""}
+                  aria-pressed={theme === option}
+                  onClick={() => onThemeChange(option)}
+                >
+                  {option === "dark" ? "Dark" : "Light"}
+                </button>
+              ))}
             </div>
           </div>
         </div>

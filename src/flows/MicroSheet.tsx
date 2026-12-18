@@ -1,6 +1,7 @@
 import { Sheet } from "../components/Sheet";
 import { useMembra } from "../lib/data";
 import { dayTotals } from "../lib/nutrition";
+import { relativeDate } from "../lib/date";
 import {
   formatNutrientValue,
   microDefinitions,
@@ -25,7 +26,7 @@ export function MicroSheet({
     <Sheet
       open={open}
       title="Micronutrients"
-      eyebrow="Today's coverage"
+      eyebrow={relativeDate(date)}
       onClose={onClose}
     >
       <div className="micro-sheet">

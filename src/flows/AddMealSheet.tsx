@@ -218,9 +218,8 @@ export function AddMealSheet({
             data-autofocus
           >
             <span className="add-menu__capture-copy">
-              <span className="eyebrow">Photo or description</span>
-              <strong>Estimate a meal</strong>
-              <span>Your model turns the plate into editable ingredients.</span>
+              <strong>Scan a meal</strong>
+              <span>Photo or description, estimated then checked.</span>
             </span>
             <span className="add-menu__icon">
               <Camera size={25} strokeWidth={1.7} aria-hidden="true" />
@@ -427,7 +426,6 @@ export function AddMealSheet({
       {mode === "quick" ? (
         <div className="quick-form">
           <div className="quick-form__intro">
-            <span className="eyebrow">No searching required</span>
             <p>Log the number you know. Macros can stay blank.</p>
           </div>
 

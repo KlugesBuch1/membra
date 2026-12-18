@@ -14,8 +14,8 @@ test("edits the daily budget, switches units and logs a weight", async ({ page }
   await expect(page.locator(".you-budget__number strong")).toHaveText("2,400");
 
   await page.getByRole("button", { name: "Imperial" }).click();
-  await page.getByRole("button", { name: "Trends", exact: true }).click();
-  await expect(page.getByText("Dashed line = 2,400 kcal")).toBeVisible();
+  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await expect(page.getByText("2,400 target")).toBeVisible();
 
   await page.getByRole("button", { name: "Log weight" }).click();
   await page.getByLabel(/Weight in lb/).fill("176.4");
@@ -31,7 +31,7 @@ test("edits the daily budget, switches units and logs a weight", async ({ page }
 
 test("exports a backup without the key, clears the diary and imports it back", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Add a meal" }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.locator(".add-menu__option").filter({ hasText: "Quick numbers" }).click();
   await page.getByLabel("What was it?").fill("Backup lunch");
   await page.getByLabel("Calories").fill("420");
@@ -59,8 +59,8 @@ test("exports a backup without the key, clears the diary and imports it back", a
   await page.getByRole("button", { name: /Delete everything/ }).click();
   await expect(page.getByRole("heading", { name: "Delete everything?" })).toBeVisible();
   await page.getByRole("button", { name: "Delete my diary" }).click();
-  await page.getByRole("button", { name: "Today", exact: true }).click();
-  await expect(page.getByText("Nothing logged yet")).toBeVisible();
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await expect(page.locator(".log-row")).toHaveCount(0);
 
   await page.getByRole("button", { name: "You", exact: true }).click();
   await page.getByRole("button", { name: /Import a backup/ }).click();
@@ -71,6 +71,6 @@ test("exports a backup without the key, clears the diary and imports it back", a
   });
   await expect(page.getByRole("heading", { name: "Replace this diary?" })).toBeVisible();
   await page.getByRole("button", { name: "Import backup" }).click();
-  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
   await expect(page.locator(".log-row").filter({ hasText: "Backup lunch" })).toBeVisible();
 });

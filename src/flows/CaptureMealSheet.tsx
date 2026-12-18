@@ -263,7 +263,7 @@ export function CaptureMealSheet({
       ? { title: "Photo ready", detail: `${mealLabels[meal]} · ${relativeDate(date)}` }
       : description.trim()
         ? { title: "Notes ready", detail: `${mealLabels[meal]} · ${relativeDate(date)}` }
-        : { title: "Photo or words", detail: "One tap to estimate" };
+        : { title: "Photo or description", detail: "Add either to estimate" };
 
   const footer = showSetup
     ? undefined
@@ -348,10 +348,10 @@ export function CaptureMealSheet({
           <div className="capture-setup__head">
             <Sparkles size={18} aria-hidden="true" />
             <div>
-              <h3>Connect your own model.</h3>
+              <h3>Use your own endpoint.</h3>
               <p>
-                Membra has no hosted AI and no subscription. Connect an OpenAI-compatible endpoint, including a
-                local model if you run one.
+                Use any OpenAI-compatible endpoint, including a local model. There is no hosted AI and no
+                subscription.
               </p>
             </div>
           </div>
@@ -365,9 +365,8 @@ export function CaptureMealSheet({
       {phase === "compose" && !showSetup ? (
         <div className="capture-compose">
           <div className="capture-intro">
-            <span className="eyebrow">Photo or description</span>
-            <h3>Show me the plate.</h3>
-            <p>The model breaks it into ingredients. You get the final say before anything is logged.</p>
+            <h3>Add a photo or description.</h3>
+            <p>The model turns it into ingredients. Check them before anything is logged.</p>
           </div>
 
           {photo ? (
@@ -454,9 +453,9 @@ export function CaptureMealSheet({
             <span className="capture-scan__corner capture-scan__corner--bl" aria-hidden="true" />
             <span className="capture-scan__corner capture-scan__corner--br" aria-hidden="true" />
           </div>
-          <span className="eyebrow">Model at work</span>
-          <h3>Reading the plate.</h3>
-          <p>Separating ingredients, estimating portions, doing the arithmetic.</p>
+          <span className="eyebrow">Estimate in progress</span>
+          <h3>Reading the meal.</h3>
+          <p>Splitting it into ingredients and estimating portions.</p>
           <button type="button" className="button button--ghost button--small" onClick={stop}>
             Stop
           </button>
@@ -469,7 +468,7 @@ export function CaptureMealSheet({
             <AlertTriangle size={24} strokeWidth={1.6} aria-hidden="true" />
           </span>
           <span className="eyebrow">Nothing was logged</span>
-          <h3>That estimate didn’t come back.</h3>
+          <h3>No estimate this time.</h3>
           <p>{errorMessage}</p>
           {errorDetail ? (
             <details className="capture-error__detail">

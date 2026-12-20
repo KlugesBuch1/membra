@@ -817,6 +817,49 @@
   border-color: var(--accent);
 }
 
+.review-item__macros {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.review-item__slider {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-item__slider input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--accent);
+  /* tick under the track where the model's estimate sits */
+  background: linear-gradient(var(--ink-faint), var(--ink-faint)) no-repeat
+    calc(var(--ai-mark) - 1px) 100% / 2px 8px;
+  cursor: pointer;
+}
+
+.review-item__slider button {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.review-item__slider button.is-ai {
+  border-color: transparent;
+  color: var(--ink-faint);
+}
+
 .review-item__side {
   display: flex;
   align-items: center;

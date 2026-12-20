@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
   Aperture,
@@ -38,7 +38,17 @@ type DraftItem = {
   name: string;
   grams: number;
   nutrients: Nutrients;
+  aiGrams: number;
+  aiNutrients: Nutrients;
 };
+
+// Ingredients under this many kcal (a pinch of salt, herbs) get no slider.
+const SLIDER_MIN_KCAL = 10;
+
+function withGrams(item: DraftItem, grams: number): Partial<DraftItem> {
+  // Always scale from the model's estimate so repeated drags do not drift.
+  return { grams, nutrients: scaleNutrients(item.aiNutrients, grams / item.aiGrams) };
+}
 
 const confidenceLabels: Record<Confidence, string> = {
   low: "Low confidence",
@@ -57,6 +67,8 @@ function DraftRow({
   onChange: (patch: Partial<DraftItem>) => void;
   onRemove: () => void;
 }) {
+  const sliderMax = Math.max(50, Math.ceil((item.aiGrams * 3) / 10) * 10);
+  const sliderStep = sliderMax > 600 ? 5 : 1;
   return (
     <div className="review-item">
       <span className="review-item__index">{String(index + 1).padStart(2, "0")}</span>
@@ -79,16 +91,15 @@ function DraftRow({
             value={item.grams}
             onChange={(event) => {
               const next = Number(event.target.value);
-              if (Number.isFinite(next) && next > 0) {
-                onChange({
-                  grams: next,
-                  nutrients: scaleNutrients(item.nutrients, next / item.grams),
-                });
-              }
+              if (Number.isFinite(next) && next > 0) onChange(withGrams(item, next));
             }}
           />
           <span>g</span>
         </label>
+        <span className="review-item__macros">
+          P {formatNutrientValue(item.nutrients.protein)} · C {formatNutrientValue(item.nutrients.carbs)} · F{" "}
+          {formatNutrientValue(item.nutrients.fat)}
+        </span>
       </div>
       <div className="review-item__side">
         <span>{formatCalories(item.nutrients.calories)} kcal</span>
@@ -96,6 +107,28 @@ function DraftRow({
           <Trash2 size={15} aria-hidden="true" />
         </button>
       </div>
+      {item.aiNutrients.calories >= SLIDER_MIN_KCAL ? (
+        <div className="review-item__slider">
+          <input
+            type="range"
+            min={1}
+            max={sliderMax}
+            step={sliderStep}
+            value={Math.min(item.grams, sliderMax)}
+            onChange={(event) => onChange(withGrams(item, Number(event.target.value)))}
+            aria-label={`Portion of ${item.name} in grams`}
+            style={{ "--ai-mark": `${(item.aiGrams / sliderMax) * 100}%` } as CSSProperties}
+          />
+          <button
+            type="button"
+            className={item.grams === item.aiGrams ? "is-ai" : ""}
+            onClick={() => onChange(withGrams(item, item.aiGrams))}
+            aria-label={`Reset ${item.name} to the AI estimate`}
+          >
+            AI {formatNutrientValue(item.aiGrams)} g
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -198,6 +231,8 @@ export function CaptureMealSheet({
           name: item.name,
           grams: item.grams,
           nutrients: item.nutrients,
+          aiGrams: item.grams,
+          aiNutrients: item.nutrients,
         })),
       );
       setPhase("review");
@@ -526,7 +561,7 @@ export function CaptureMealSheet({
 
           <div className="review-section-head">
             <h3>What the model saw</h3>
-            <span>Adjust grams or remove</span>
+            <span>Slide portions or remove</span>
           </div>
 
           <div className="review-items">

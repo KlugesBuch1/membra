@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addNutrients,
   calculateTargets,
+  microTargets,
   coverageScore,
   dayNutrients,
   emptyNutrients,
@@ -116,6 +117,16 @@ describe("targets", () => {
       activity: "low",
     });
     expect(targets.calories).toBeGreaterThanOrEqual(1200);
+  });
+
+  it("scales micro targets with calories, within bounds", () => {
+    const low = microTargets(2000, "male");
+    const high = microTargets(3000, "male");
+    expect(high.potassium).toBeGreaterThan(low.potassium);
+    expect(high.vitaminC).toBeGreaterThan(low.vitaminC);
+    expect(high.fiber).toBe(42);
+    expect(high.iron).toBe(low.iron);
+    expect(microTargets(9000, "male").sodium).toBe(3500);
   });
 
   it("uses a higher iron target for women", () => {

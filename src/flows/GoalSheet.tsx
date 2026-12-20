@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import { Sheet } from "../components/Sheet";
 import { useMembra } from "../lib/data";
-import { calculateTargets, formatCalories } from "../lib/nutrition";
+import { calculateTargets, formatCalories, formatNutrientValue, microDefinitions, microTargets } from "../lib/nutrition";
 import {
   centimetersFromFeet,
   heightParts,
@@ -52,6 +52,8 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const [fat, setFat] = useState("");
   const [fiber, setFiber] = useState("");
   const [error, setError] = useState("");
+  // Macros as last set by hand; a calorie change rescales from here so rounding never drifts.
+  const [base, setBase] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
 
   useLayoutEffect(() => {
     if (!open || !data) return;
@@ -72,6 +74,13 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     setCarbs(String(Math.round(targets.carbs)));
     setFat(String(Math.round(targets.fat)));
     setFiber(String(Math.round(targets.fiber)));
+    setBase({
+      calories: targets.calories,
+      protein: targets.protein,
+      carbs: targets.carbs,
+      fat: targets.fat,
+      fiber: targets.fiber,
+    });
     setError("");
   }, [open, data]);
 
@@ -111,8 +120,32 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     setAim(next);
   };
 
+  const changeCalories = (value: string) => {
+    setCalories(value);
+    const next = parseNumber(value);
+    if (!(next > 0) || !(base.calories > 0)) return;
+    const ratio = next / base.calories;
+    setProtein(String(Math.round(base.protein * ratio)));
+    setCarbs(String(Math.round(base.carbs * ratio)));
+    setFat(String(Math.round(base.fat * ratio)));
+    setFiber(String(Math.round(base.fiber * ratio)));
+  };
+
+  const changeMacro = (key: "protein" | "carbs" | "fat" | "fiber", value: string) => {
+    ({ protein: setProtein, carbs: setCarbs, fat: setFat, fiber: setFiber })[key](value);
+    setBase({
+      calories: parseNumber(calories),
+      protein: parseNumber(protein),
+      carbs: parseNumber(carbs),
+      fat: parseNumber(fat),
+      fiber: parseNumber(fiber),
+      [key]: parseNumber(value),
+    });
+  };
+
   const useSuggestion = () => {
     if (!suggested) return;
+    setBase(suggested);
     setCalories(String(suggested.calories));
     setProtein(String(suggested.protein));
     setCarbs(String(suggested.carbs));
@@ -158,6 +191,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
       goal: profile,
       targets: {
         ...calculated,
+        ...microTargets(manual.calories, sex),
         calories: Math.round(manual.calories),
         protein: Math.round(manual.protein),
         carbs: Math.round(manual.carbs),
@@ -379,7 +413,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 step="10"
                 inputMode="numeric"
                 value={calories}
-                onChange={(event) => setCalories(event.target.value)}
+                onChange={(event) => changeCalories(event.target.value)}
               />
             </label>
             <label className="field">
@@ -391,7 +425,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 step="1"
                 inputMode="numeric"
                 value={protein}
-                onChange={(event) => setProtein(event.target.value)}
+                onChange={(event) => changeMacro("protein", event.target.value)}
               />
             </label>
             <label className="field">
@@ -403,7 +437,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 step="1"
                 inputMode="numeric"
                 value={carbs}
-                onChange={(event) => setCarbs(event.target.value)}
+                onChange={(event) => changeMacro("carbs", event.target.value)}
               />
             </label>
             <label className="field">
@@ -415,7 +449,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 step="1"
                 inputMode="numeric"
                 value={fat}
-                onChange={(event) => setFat(event.target.value)}
+                onChange={(event) => changeMacro("fat", event.target.value)}
               />
             </label>
             <label className="field">
@@ -427,9 +461,28 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 step="1"
                 inputMode="numeric"
                 value={fiber}
-                onChange={(event) => setFiber(event.target.value)}
+                onChange={(event) => changeMacro("fiber", event.target.value)}
               />
             </label>
+          </div>
+          <div className="goal-micros">
+            <span className="field-label">Micronutrients, from calories</span>
+            <ul>
+              {microDefinitions
+                .filter((definition) => definition.key !== "fiber")
+                .map((definition) => (
+                  <li key={definition.key}>
+                    <span>{definition.short}</span>
+                    <strong>
+                      {formatNutrientValue(
+                        microTargets(parseNumber(calories) || 0, sex)[definition.key],
+                        definition.decimals,
+                      )}{" "}
+                      {definition.unit}
+                    </strong>
+                  </li>
+                ))}
+            </ul>
           </div>
         </section>
 

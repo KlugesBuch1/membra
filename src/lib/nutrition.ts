@@ -8,6 +8,7 @@ import type {
   NutrientKey,
   Nutrients,
   Settings,
+  Sex,
 } from "./types";
 
 export const nutrientKeys: NutrientKey[] = [
@@ -137,18 +138,21 @@ export function calculateTargets(goal: GoalProfile): Nutrients {
   const fat = Math.round((calories * 0.3) / 9);
   const carbs = Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
 
+  return { calories, protein, carbs, fat, ...microTargets(calories, goal.sex) };
+}
+
+// Micro targets for someone training hard most days: they rise with intake, within sane bounds.
+export function microTargets(calories: number, sex: Sex): Omit<Nutrients, "calories" | "protein" | "carbs" | "fat"> {
+  const per = (perKcal: number, min: number, max: number) => Math.round(clamp(calories * perKcal, min, max));
   return {
-    calories,
-    protein,
-    carbs,
-    fat,
     fiber: Math.round((calories / 1000) * 14),
-    sodium: 2300,
-    potassium: 3500,
-    calcium: 1000,
-    iron: goal.sex === "male" ? 8 : goal.sex === "female" ? 18 : 14,
-    vitaminC: 90,
-    vitaminD: 20,
+    sodium: per(1, 2300, 3500),
+    potassium: per(1.6, 3400, 6000),
+    calcium: per(0.4, 1000, 1500),
+    // Iron stays at the reference intake: more is not better.
+    iron: sex === "male" ? 8 : sex === "female" ? 18 : 14,
+    vitaminC: per(0.05, 90, 250),
+    vitaminD: 25,
   };
 }
 

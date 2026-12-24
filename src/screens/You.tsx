@@ -29,9 +29,9 @@ import { designs, type Design, type Theme } from "../lib/theme";
 const appVersion = "0.1.0";
 
 function goalLabel(value: "lose" | "maintain" | "gain"): string {
-  if (value === "lose") return "Losing";
-  if (value === "gain") return "Gaining";
-  return "Maintaining";
+  if (value === "lose") return "Cutting";
+  if (value === "gain") return "Bulking";
+  return "Maintenance";
 }
 
 export function You({

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Dumbbell, Plus } from "lucide-react";
 import { EntryRow } from "../components/EntryRow";
 import { useRyuk } from "../lib/data";
 import {
@@ -22,6 +22,8 @@ import {
   mealOrder,
   microDefinitions,
   percent,
+  targetsForDate,
+  trainingCalories,
 } from "../lib/nutrition";
 import type { LogEntry, MealType } from "../lib/types";
 
@@ -46,7 +48,7 @@ export function Journal({
   onOpenEntry: (entry: LogEntry) => void;
   onOpenMicros: () => void;
 }) {
-  const { data } = useRyuk();
+  const { data, toggleTrainingDay } = useRyuk();
   // The strip keeps the chosen day near the middle until it reaches today.
   const [stripEnd, setStripEnd] = useState(() => todayKey());
   if (!data) return null;
@@ -54,7 +56,9 @@ export function Journal({
   const today = todayKey();
   const entries = entriesForDate(data.entries, date);
   const totals = dayNutrients(entries);
-  const targets = data.settings.targets;
+  const targets = targetsForDate(data, date);
+  const isTraining = data.trainingDays.includes(date);
+  const trainingExtra = trainingCalories(data.settings.goal);
   const remaining = targets.calories - totals.calories;
   const over = remaining < 0;
   const macroKcal = macros.reduce((sum, macro) => sum + totals[macro.key] * macro.kcal, 0);
@@ -105,7 +109,8 @@ export function Journal({
         <div className="week__days">
           {days.map((day) => {
             const dayCalories = dayNutrients(entriesForDate(data.entries, day)).calories;
-            const fill = Math.min(100, percent(dayCalories, targets.calories));
+            const dayTarget = targetsForDate(data, day).calories;
+            const fill = Math.min(100, percent(dayCalories, dayTarget));
             return (
               <button
                 key={day}
@@ -118,7 +123,7 @@ export function Journal({
                 <span>{weekdayNarrow(day)}</span>
                 <strong>{dayNumber(day)}</strong>
                 <i aria-hidden="true">
-                  <b style={{ width: `${fill}%` }} className={dayCalories > targets.calories ? "is-over" : ""} />
+                  <b style={{ width: `${fill}%` }} className={dayCalories > dayTarget ? "is-over" : ""} />
                 </i>
               </button>
             );
@@ -146,6 +151,16 @@ export function Journal({
             <strong>{formatCalories(totals.calories)}</strong> eaten of {formatCalories(targets.calories)}
           </p>
         </div>
+        <button
+          type="button"
+          className="training-toggle"
+          aria-pressed={isTraining}
+          onClick={() => toggleTrainingDay(date)}
+        >
+          <Dumbbell size={17} aria-hidden="true" />
+          <strong>Training day</strong>
+          <span>+{trainingExtra} kcal</span>
+        </button>
         <div
           className="stack"
           role="img"

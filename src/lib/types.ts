@@ -58,7 +58,6 @@ export type WeightEntry = {
 
 export type GoalKind = "lose" | "maintain" | "gain";
 export type Sex = "female" | "male" | "unspecified";
-export type Activity = "low" | "light" | "moderate" | "high";
 export type Units = "metric" | "imperial";
 
 export type GoalProfile = {
@@ -68,7 +67,6 @@ export type GoalProfile = {
   heightCm: number;
   age: number;
   sex: Sex;
-  activity: Activity;
 };
 
 export type AIConfig = {
@@ -80,6 +78,7 @@ export type AIConfig = {
 export type Settings = {
   targets: Nutrients;
   goal: GoalProfile;
+  checkFrom: string;
   units: Units;
   ai: AIConfig;
 };
@@ -89,6 +88,7 @@ export type AppData = {
   entries: LogEntry[];
   weights: WeightEntry[];
   recentFoodIds: string[];
+  trainingDays: string[];
   settings: Settings;
 };
 

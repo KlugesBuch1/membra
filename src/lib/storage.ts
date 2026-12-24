@@ -122,6 +122,7 @@ export function createEmptyData(): AppData {
     entries: [],
     weights: [],
     recentFoodIds: [],
+    trainingDays: [],
     settings: defaultSettings(),
   };
 }
@@ -152,10 +153,6 @@ export function normalizeAppData(value: unknown): AppData {
       heightCm: Math.max(80, finite(goal.heightCm, base.settings.goal.heightCm)),
       age: Math.max(13, finite(goal.age, base.settings.goal.age)),
       sex: goal.sex === "female" || goal.sex === "male" ? goal.sex : "unspecified",
-      activity:
-        goal.activity === "low" || goal.activity === "moderate" || goal.activity === "high"
-          ? goal.activity
-          : "light",
     };
   }
   if (rawSettings.ai && typeof rawSettings.ai === "object") {
@@ -166,17 +163,23 @@ export function normalizeAppData(value: unknown): AppData {
       reasoning: ai.reasoning !== false,
     };
   }
+  const checkFrom = text(rawSettings.checkFrom);
+  settings.checkFrom = /^\d{4}-\d{2}-\d{2}$/.test(checkFrom) ? checkFrom : "";
   settings.units = rawSettings.units === "imperial" ? "imperial" : "metric";
   const entries = raw.entries.map(sanitizeEntry).filter((entry): entry is LogEntry => entry !== null);
   const weights = raw.weights.map(sanitizeWeight).filter((weight): weight is WeightEntry => weight !== null);
   const recentFoodIds = Array.isArray(raw.recentFoodIds)
     ? raw.recentFoodIds.filter((id): id is string => typeof id === "string").slice(0, 20)
     : [];
+  const trainingDays = Array.isArray(raw.trainingDays)
+    ? raw.trainingDays.filter((day): day is string => /^\d{4}-\d{2}-\d{2}$/.test(text(day)))
+    : [];
   return {
     version: 1,
     entries,
     weights,
     recentFoodIds,
+    trainingDays,
     settings,
   };
 }

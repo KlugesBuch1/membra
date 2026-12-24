@@ -118,22 +118,36 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+// One hour of ordinary lifting: 3.5 MET less the 1 MET of rest already counted, less the
+// 28% the body claws back elsewhere (Careau 2021).
+export function trainingCalories(goal: GoalProfile): number {
+  return Math.floor((goal.weightKg * 2.5 * 0.72) / 10) * 10;
+}
+
+export function targetsForDate(data: AppData, date: string): Nutrients {
+  const { targets, goal } = data.settings;
+  if (!data.trainingDays.includes(date)) return targets;
+  const extra = trainingCalories(goal);
+  return { ...targets, calories: targets.calories + extra, carbs: targets.carbs + Math.round(extra / 4) };
+}
+
+// Resting burn times this: a seated day (1.2) plus about 8,000 steps, kept below the 1.4+
+// measured in sedentary adults. Training is added per day by trainingCalories.
+const dailyActivityFactor = 1.3;
+
+export function calorieFloor(sex: Sex): number {
+  return sex === "male" ? 1500 : 1200;
+}
+
 export function calculateTargets(goal: GoalProfile): Nutrients {
   const base =
     10 * goal.weightKg +
     6.25 * goal.heightCm -
     5 * goal.age +
     (goal.sex === "male" ? 5 : goal.sex === "female" ? -161 : -78);
-  const activityFactor = {
-    low: 1.2,
-    light: 1.375,
-    moderate: 1.55,
-    high: 1.725,
-  }[goal.activity];
   const rateAdjustment =
     goal.kind === "maintain" ? 0 : (goal.kind === "lose" ? -1 : 1) * goal.rateKgPerWeek * 7700 / 7;
-  const floor = goal.sex === "male" ? 1500 : 1200;
-  const calories = Math.round(clamp((base * activityFactor + rateAdjustment) / 10, floor / 10, 450) * 10);
+  const calories = Math.round(clamp((base * dailyActivityFactor + rateAdjustment) / 10, calorieFloor(goal.sex) / 10, 450) * 10);
   const protein = Math.round(goal.weightKg * (goal.kind === "lose" ? 2 : 1.8));
   const fat = Math.round((calories * 0.3) / 9);
   const carbs = Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
@@ -164,11 +178,11 @@ export function defaultSettings(): Settings {
     heightCm: 174,
     age: 30,
     sex: "unspecified",
-    activity: "light",
   };
   return {
     targets: calculateTargets(goal),
     goal,
+    checkFrom: "",
     units: "metric",
     ai: {
       baseUrl: "https://openrouter.ai/api/v1",

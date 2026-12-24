@@ -10,10 +10,13 @@ import {
   macroPercentages,
   scaleNutrients,
   sumNutrients,
+  targetsForDate,
+  trainingCalories,
   weeklyWeightChange,
   weightTrendPerWeek,
 } from "./nutrition";
 import type { GoalProfile, LogEntry, LogItem, Nutrients } from "./types";
+import { createEmptyData } from "./storage";
 
 const item: LogItem = {
   id: "chicken",
@@ -94,7 +97,6 @@ describe("targets", () => {
     heightCm: 174,
     age: 30,
     sex: "unspecified",
-    activity: "light",
   };
 
   it("produces usable default targets", () => {
@@ -103,6 +105,15 @@ describe("targets", () => {
     expect(targets.calories).toBeLessThan(2600);
     expect(targets.protein).toBe(130);
     expect(targets.fiber).toBe(Math.round((targets.calories / 1000) * 14));
+  });
+
+  it("adds training only on marked days", () => {
+    expect(trainingCalories({ ...base, weightKg: 80 })).toBe(140);
+    const data = createEmptyData();
+    data.trainingDays.push("2026-05-12");
+    const { calories } = data.settings.targets;
+    expect(targetsForDate(data, "2026-05-12").calories).toBe(calories + 120);
+    expect(targetsForDate(data, "2026-05-13").calories).toBe(calories);
   });
 
   it("keeps calories above the safe floor", () => {
@@ -114,7 +125,6 @@ describe("targets", () => {
       age: 65,
       kind: "lose",
       rateKgPerWeek: 1,
-      activity: "low",
     });
     expect(targets.calories).toBeGreaterThanOrEqual(1200);
   });

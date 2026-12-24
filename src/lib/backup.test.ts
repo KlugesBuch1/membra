@@ -65,6 +65,19 @@ describe("backups", () => {
     expect(parsed.weights).toHaveLength(1);
   });
 
+  it("keeps training days and the check date, and opens backups made before them", () => {
+    const data = createEmptyData();
+    data.trainingDays.push("2026-05-12");
+    data.settings.checkFrom = "2026-05-11";
+    const parsed = parseBackup(JSON.stringify(makeBackup(data)));
+    expect(parsed.trainingDays).toEqual(["2026-05-12"]);
+    expect(parsed.settings.checkFrom).toBe("2026-05-11");
+
+    const { trainingDays: _days, ...old } = createEmptyData();
+    const opened = parseBackup(JSON.stringify(old));
+    expect(opened.trainingDays).toEqual([]);
+  });
+
   it("rejects broken files", () => {
     expect(() => parseBackup("not json")).toThrow();
     expect(() => parseBackup(JSON.stringify({ format: "ryuk-backup" }))).toThrow();

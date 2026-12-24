@@ -33,6 +33,7 @@ type RyukValue = {
   removeEntry: (id: string) => void;
   upsertWeight: (weight: Omit<WeightEntry, "id" | "createdAt">) => void;
   removeWeight: (id: string) => void;
+  toggleTrainingDay: (date: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   addRecentFood: (foodId: string) => void;
   importData: (value: unknown) => void;
@@ -163,6 +164,18 @@ export function RyukProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const toggleTrainingDay = useCallback((date: string) => {
+    setData((current) => {
+      if (!current) return current;
+      return {
+        ...current,
+        trainingDays: current.trainingDays.includes(date)
+          ? current.trainingDays.filter((day) => day !== date)
+          : [...current.trainingDays, date],
+      };
+    });
+  }, []);
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setData((current) => {
       if (!current) return current;
@@ -212,6 +225,7 @@ export function RyukProvider({ children }: { children: ReactNode }) {
     removeEntry,
     upsertWeight,
     removeWeight,
+    toggleTrainingDay,
     updateSettings,
     addRecentFood,
     importData,

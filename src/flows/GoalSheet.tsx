@@ -1,8 +1,17 @@
 import { useLayoutEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import { Sheet } from "../components/Sheet";
+import { nextCheckFrom } from "../lib/checkin";
 import { useRyuk } from "../lib/data";
-import { calculateTargets, formatCalories, formatNutrientValue, microDefinitions, microTargets } from "../lib/nutrition";
+import { todayKey } from "../lib/date";
+import {
+  calculateTargets,
+  formatCalories,
+  formatNutrientValue,
+  microDefinitions,
+  microTargets,
+  trainingCalories,
+} from "../lib/nutrition";
 import {
   centimetersFromFeet,
   heightParts,
@@ -13,19 +22,12 @@ import {
   trimNumber,
   weightUnit,
 } from "../lib/units";
-import type { Activity, GoalKind, GoalProfile, Sex } from "../lib/types";
-
-const activities: { value: Activity; label: string }[] = [
-  { value: "low", label: "Mostly seated" },
-  { value: "light", label: "Light movement" },
-  { value: "moderate", label: "Active most days" },
-  { value: "high", label: "Hard training" },
-];
+import type { GoalKind, GoalProfile, Sex } from "../lib/types";
 
 const aims: { value: GoalKind; label: string; icon: typeof Minus }[] = [
-  { value: "lose", label: "Lose", icon: ArrowDownRight },
-  { value: "maintain", label: "Maintain", icon: Minus },
-  { value: "gain", label: "Gain", icon: ArrowUpRight },
+  { value: "lose", label: "Cut", icon: ArrowDownRight },
+  { value: "maintain", label: "Maintenance", icon: Minus },
+  { value: "gain", label: "Bulk", icon: ArrowUpRight },
 ];
 
 function parseNumber(value: string): number {
@@ -39,7 +41,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   const [aim, setAim] = useState<GoalKind>("maintain");
   const [sex, setSex] = useState<Sex>("unspecified");
-  const [activity, setActivity] = useState<Activity>("light");
   const [weight, setWeight] = useState("");
   const [heightCm, setHeightCm] = useState("");
   const [feet, setFeet] = useState("");
@@ -62,7 +63,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     const imperialHeight = heightParts(profile.heightCm);
     setAim(profile.kind);
     setSex(profile.sex);
-    setActivity(profile.activity);
     setWeight(trimNumber(toDisplayWeight(profile.weightKg, data.settings.units), 1));
     setHeightCm(trimNumber(profile.heightCm, 0));
     setFeet(trimNumber(imperialHeight.feet, 0));
@@ -99,8 +99,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     heightValue >= 120 &&
     heightValue <= 230 &&
     ageValue >= 13 &&
-    ageValue <= 100 &&
-    ["low", "light", "moderate", "high"].includes(activity);
+    ageValue <= 100;
 
   const profile: GoalProfile = {
     kind: aim,
@@ -109,7 +108,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     heightCm: heightValue,
     age: ageValue,
     sex,
-    activity,
   };
   const suggested = bodyValid ? calculateTargets(profile) : null;
 
@@ -187,8 +185,14 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
       return;
     }
     const calculated = calculateTargets(profile);
+    const aimChanged = aim !== data.settings.goal.kind;
+    const caloriesChanged = Math.round(manual.calories) !== Math.round(data.settings.targets.calories);
     updateSettings({
       goal: profile,
+      checkFrom:
+        aimChanged || caloriesChanged
+          ? nextCheckFrom(data.settings, todayKey(), aimChanged)
+          : data.settings.checkFrom,
       targets: {
         ...calculated,
         ...microTargets(manual.calories, sex),
@@ -246,7 +250,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
           </div>
           {aim !== "maintain" ? (
             <label className="field goal-rate">
-              <span className="field-label">Weekly rate in {unit}</span>
+              <span className="field-label">{aim === "lose" ? "Loss" : "Gain"} per week in {unit}</span>
               <input
                 type="number"
                 min={units === "imperial" ? 0.2 : 0.1}
@@ -338,17 +342,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 onChange={(event) => setAge(event.target.value)}
               />
             </label>
-
-            <label className="field">
-              <span className="field-label">Activity</span>
-              <select value={activity} onChange={(event) => setActivity(event.target.value as Activity)}>
-                {activities.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
 
           <div className="sex-field">
@@ -382,6 +375,10 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 <p>
                   {suggested.protein} g protein · {suggested.carbs} g carbs · {suggested.fat} g fat ·{" "}
                   {suggested.fiber} g fiber
+                </p>
+                <p>
+                  Assumes a mostly seated day with up to 8,000 steps. Training days add{" "}
+                  {trainingCalories(profile)} kcal, marked in the journal.
                 </p>
               </>
             ) : (

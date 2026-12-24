@@ -71,3 +71,44 @@ test("exports a backup, clears the diary and imports it back", async ({ page }) 
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   await expect(page.locator(".log-row").filter({ hasText: "Backup lunch" })).toBeVisible();
 });
+
+test("marks a training day and remembers it", async ({ page }) => {
+  await page.goto("/");
+  const eaten = page.locator(".hero__meta");
+  const before = await eaten.textContent();
+  await page.getByRole("button", { name: /Training day/ }).click();
+  await expect(eaten).not.toHaveText(before!);
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Training day/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("suggests new calories from weekly average weight and applies them", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-05-28T12:00:00"));
+  await page.goto("/");
+  const nutrients = {
+    calories: 2350, protein: 150, carbs: 250, fat: 75, fiber: 30, sodium: 0,
+    potassium: 0, calcium: 0, iron: 0, vitaminC: 0, vitaminD: 0,
+  };
+  const days = Array.from({ length: 21 }, (_, index) => `2026-05-${String(4 + index).padStart(2, "0")}`);
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "ryuk-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        weights: days.map((date, index) => ({ date, weightKg: 80 - Math.floor(index / 7) * 0.2 + ((index % 7) - 3) * 0.3 })),
+        entries: days.map((date) => ({ date, meal: "lunch", items: [{ name: "Day", grams: 100, per100: nutrients }] })),
+        settings: { targets: nutrients, goal: { kind: "lose", rateKgPerWeek: 0.5, weightKg: 80, heightCm: 180, age: 25, sex: "male" } },
+      }),
+    ),
+  });
+  await page.getByRole("button", { name: "Import backup" }).click();
+  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  const check = page.locator(".weekly-check");
+  await expect(check).toContainText("79.60 kg avg");
+  await expect(check).toContainText("Lower your calories from 2,350 to 2,200.");
+  await check.getByRole("button", { name: "Set 2,200 kcal" }).click();
+  await expect(check).toContainText("Next check on Monday, 15 Jun");
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await expect(page.locator(".you-budget__number strong")).toHaveText("2,200");
+});

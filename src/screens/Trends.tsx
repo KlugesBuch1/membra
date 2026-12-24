@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { nextCheckFrom, rescaleTargets, weeklyCheck } from "../lib/checkin";
 import { useRyuk } from "../lib/data";
 import {
   formatDateLong,
@@ -17,6 +18,7 @@ import {
   formatNutrientValue,
   microDefinitions,
   percent,
+  targetsForDate,
   weightTrendPerWeek,
 } from "../lib/nutrition";
 import {
@@ -36,6 +38,76 @@ function signed(value: number, decimals = 1): string {
   return trimNumber(rounded, decimals);
 }
 
+function WeeklyCheckPanel() {
+  const { data, updateSettings, notify } = useRyuk();
+  if (!data) return null;
+
+  const { settings } = data;
+  const { units, targets, goal } = settings;
+  const check = weeklyCheck(data, todayKey());
+  const rate = (kg: number) => `${signed(toDisplayRate(kg, units), 2)} ${weightUnit(units)}`;
+
+  const message = (() => {
+    switch (check.status) {
+      case "settling":
+        return `Your targets changed, so new averages are building up. Next check on ${formatDateLong(check.nextCheck)}.`;
+      case "weigh":
+        return "Weigh in on at least 4 days a week. The check needs three full weeks, Monday to Sunday.";
+      case "on-track":
+        return "You are on track. Keep your calories where they are.";
+      case "watch":
+        return "Last week was off your goal. One week can be water, so wait for the next average.";
+      case "log-food":
+        return "Your average is off your goal. Log food on at least 4 days a week to get a new calorie target.";
+      case "intake":
+        return `You ate about ${formatCalories(Math.abs(check.intakeDifference))} kcal a day ${
+          check.intakeDifference > 0 ? "over" : "under"
+        } your target. Stick to the target before changing it.`;
+      case "limit":
+        return "Your average is off your goal, but your calories should not go further that way. Choose a different goal.";
+      case "change":
+        return `${check.calories > targets.calories ? "Raise" : "Lower"} your calories from ${formatCalories(
+          targets.calories,
+        )} to ${formatCalories(check.calories)}.`;
+    }
+  })();
+
+  const apply = (calories: number) => {
+    updateSettings({
+      targets: rescaleTargets(targets, calories, goal.sex),
+      checkFrom: nextCheckFrom(settings, todayKey(), false),
+    });
+    notify("Daily targets saved.");
+  };
+
+  return (
+    <section className="weight-panel weekly-check" aria-labelledby="check-heading">
+      <h2 id="check-heading">Weekly check</h2>
+      <ul>
+        {check.weeks.map((week) => (
+          <li key={week.start}>
+            <span>Week of {formatDateNumeric(week.start)}</span>
+            <strong>
+              {week.averageKg === null ? "–" : `${formatWeight(week.averageKg, units, 2)} ${weightUnit(units)} avg`}
+            </strong>
+            <span>{week.count}/7 days</span>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Goal {rate(check.goalKg)} a week
+        {check.changeKg === null ? "" : ` · average ${rate(check.changeKg)} a week`}
+      </p>
+      <p className="weekly-check__message">{message}</p>
+      {check.status === "change" ? (
+        <button type="button" className="button button--accent" onClick={() => apply(check.calories)}>
+          Set {formatCalories(check.calories)} kcal
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
 export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
   const { data } = useRyuk();
   const [range, setRange] = useState<RangeDays>(7);
@@ -49,6 +121,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
       day,
       count: entries.length,
       totals: dayNutrients(entries),
+      target: targetsForDate(data, day).calories,
     };
   });
   const logged = stats.filter((item) => item.count > 0);
@@ -58,7 +131,10 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
   const averageCalories = logged.length
     ? Math.round(logged.reduce((total, item) => total + item.totals.calories, 0) / logged.length)
     : 0;
-  const averageDifference = averageCalories - targets.calories;
+  const averageTarget = logged.length
+    ? logged.reduce((total, item) => total + item.target, 0) / logged.length
+    : targets.calories;
+  const averageDifference = averageCalories - averageTarget;
   const proteinHits = logged.filter((item) => item.totals.protein >= targets.protein).length;
   const maxCalories = Math.max(targets.calories, ...stats.map((item) => item.totals.calories), 1) * 1.08;
   const targetLine = (targets.calories / maxCalories) * 100;
@@ -182,7 +258,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
                 return (
                   <div className="intake-chart__column" key={item.day}>
                     <span
-                      className={`intake-chart__bar${item.totals.calories > targets.calories ? " is-over" : ""}${
+                      className={`intake-chart__bar${item.totals.calories > item.target ? " is-over" : ""}${
                         item.day === date ? " is-today" : ""
                       }`}
                       style={{ height: `${height}%` }}
@@ -301,6 +377,8 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
           </div>
         )}
       </section>
+
+      <WeeklyCheckPanel />
 
       <section className="coverage-section" aria-labelledby="coverage-heading">
         <div className="section__head">

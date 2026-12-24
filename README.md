@@ -9,7 +9,9 @@ Ryuk is a self-hostable PWA. The diary lives in the browser. Model API keys stay
 - Estimate meals from a photo, a description, or both through any OpenAI-compatible endpoint with vision support.
 - Review every ingredient and gram before logging. Remove what the model got wrong.
 - Track calories, protein, carbs and fat against editable targets.
+- Mark training days in the journal to raise that day's calories and carbs by a deliberately low estimate.
 - Track fiber, sodium, potassium, calcium, iron, vitamin C and vitamin D.
+- Set a cut, maintenance or bulk with a weekly goal. A check on weekly average weight suggests new calories after two weeks off goal.
 - See 7-day or 30-day intake, weight trend and average nutrient coverage.
 - Search a small built-in food library offline, or log a meal from numbers you already know.
 - Keep meals, weights, targets and photos in IndexedDB with a local mirror for instant reloads.
@@ -108,7 +110,7 @@ npx playwright install chromium
 
 ### Stack
 
-React 19, TypeScript, Vite 7, Workbox through `vite-plugin-pwa`, and a Node HTTP server with no runtime dependencies. The UI is custom CSS on bundled Fraunces, Atkinson Hyperlegible and DM Mono. No fonts or assets come from a CDN.
+React 19, TypeScript, Vite 7, Workbox through `vite-plugin-pwa`, and a Node HTTP server with no runtime dependencies. The UI is custom CSS with bundled fonts. Each design is one file in `src/designs`, listed in `src/lib/theme.ts`; pick one under **You → Preferences**. No fonts or assets come from a CDN.
 
 ### Layout
 
@@ -118,6 +120,7 @@ src/
   flows/        add, capture, entry detail, weight and target sheets
   lib/          nutrition math, local storage, AI parsing, food library, backups
   screens/      Today, Diary, Trends, You
+  designs/      one stylesheet per selectable design
 server/
   index.mjs     static app, health endpoint, AI proxy
   ai-proxy.mjs  OpenAI-compatible forwarding and errors

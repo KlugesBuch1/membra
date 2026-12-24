@@ -171,6 +171,31 @@ test("asks reasoning models to think before answering", async () => {
   await upstream.close();
 });
 
+test("turns DeepSeek thinking on and off with its own field", async (t) => {
+  let received = null;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    received = JSON.parse(init.body);
+    return new Response("{}");
+  });
+  const saved = process.env.DEEPSEEK_API_KEY;
+  process.env.DEEPSEEK_API_KEY = "deepseek-key";
+  t.after(() => {
+    if (saved === undefined) delete process.env.DEEPSEEK_API_KEY;
+    else process.env.DEEPSEEK_API_KEY = saved;
+  });
+
+  for (const [reasoning, type] of [[true, "enabled"], [false, "disabled"]]) {
+    await proxyChat({
+      baseUrl: "https://api.deepseek.com",
+      model: "deepseek-flash",
+      reasoning,
+      messages: [{ role: "user", content: "Hi" }],
+    });
+    assert.deepEqual(received.thinking, { type });
+    assert.equal(received.reasoning, undefined);
+  }
+});
+
 test("recovers the meal JSON when a reasoning model runs out of room", async () => {
   const meal = { title: "Oats", items: [{ name: "Oats", grams: 50, calories: 190 }] };
   const upstream = await mockUpstream((request, response) => {

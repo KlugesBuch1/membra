@@ -74,7 +74,7 @@ Add your provider's API key to `.env` on the hosting PC and restart Ryuk. Then o
 | Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
 | Ollama | `http://localhost:11434/v1` | `llama3.2-vision` |
 
-`deepseek-flash` reads photos and reasons before answering, so it needs **Reasoning** on. Ryuk sends `reasoning: {"enabled": true}` with each request; other OpenAI-compatible providers ignore that field. Turn Reasoning off for models such as `gpt-4o-mini` and `gemini-2.5-flash` if they reject it or answer with empty content. If a reasoning model spends its whole output budget thinking, the server still extracts the meal JSON from the reasoning text.
+`deepseek-flash` reads photos and works with **Reasoning** on or off; off is cheaper and faster. For DeepSeek, Ryuk sends the switch as `thinking: {"type": "enabled"}` or `{"type": "disabled"}`. Other providers get `reasoning: {"enabled": true}` or `false`. Turn Reasoning off for models such as `gpt-4o-mini` and `gemini-2.5-flash` if they reject it or answer with empty content. If a reasoning model spends its whole output budget thinking, the server still extracts the meal JSON from the reasoning text.
 
 A local Ollama server is reached from the Ryuk server, not from the browser. Run Ryuk on the same machine as Ollama, or point the preset at an address the server can reach.
 

@@ -128,7 +128,9 @@ export async function proxyChat(payload) {
     stream: false,
   };
   if (typeof reasoning === "boolean") {
-    body.reasoning = { enabled: reasoning };
+    // DeepSeek thinks by default and only documents its own switch.
+    if (endpoint.hostname === "api.deepseek.com") body.thinking = { type: reasoning ? "enabled" : "disabled" };
+    else body.reasoning = { enabled: reasoning };
   }
 
   const text = await requestUpstream(endpoint, headers, body, apiKey);

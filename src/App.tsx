@@ -3,7 +3,7 @@ import { ChartNoAxesColumnIncreasing, CircleUserRound, NotebookText, Plus, X } f
 import { useRyuk } from "./lib/data";
 import { todayKey } from "./lib/date";
 import { mealForTime } from "./lib/nutrition";
-import { applyTheme, readTheme, type Theme } from "./lib/theme";
+import { applyLook, readDesign, readTheme, type Design, type Theme } from "./lib/theme";
 import type { LogEntry, MealType } from "./lib/types";
 import { AddMealSheet } from "./flows/AddMealSheet";
 import { CaptureMealSheet } from "./flows/CaptureMealSheet";
@@ -135,6 +135,7 @@ export default function App() {
   const install = useInstallPrompt();
   const [tab, setTab] = useState<Tab>("journal");
   const [theme, setTheme] = useState<Theme>(() => readTheme());
+  const [design, setDesign] = useState<Design>(() => readDesign());
   const [addRequest, setAddRequest] = useState<AddRequest | null>(null);
   const [captureRequest, setCaptureRequest] = useState<AddRequest | null>(null);
   const [entryId, setEntryId] = useState<string | null>(null);
@@ -151,8 +152,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    applyLook(theme, design);
+  }, [theme, design]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -211,7 +212,15 @@ export default function App() {
             />
           ) : null}
           {tab === "progress" ? <Trends onOpenWeight={() => setWeightOpen(true)} /> : null}
-          {tab === "you" ? <You install={install} theme={theme} onThemeChange={setTheme} /> : null}
+          {tab === "you" ? (
+            <You
+              install={install}
+              theme={theme}
+              onThemeChange={setTheme}
+              design={design}
+              onDesignChange={setDesign}
+            />
+          ) : null}
         </main>
 
         <TabBar

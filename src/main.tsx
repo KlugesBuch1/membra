@@ -8,6 +8,8 @@ import "./ui.css";
 import "./capture.css";
 import "./trends.css";
 import "./settings.css";
+import "./designs/ledger.css";
+import "./designs/gaunt.css";
 
 registerSW({ immediate: true });
 

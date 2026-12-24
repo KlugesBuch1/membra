@@ -1,0 +1,470 @@
+/* Gaunt: black and white, very tall thin lettering, no boxes. */
+
+@font-face {
+  font-family: "Sofia Sans";
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2") format("woff2");
+}
+
+html[data-design="gaunt"] {
+  --paper: #000000;
+  --paper-deep: #2a2a2a;
+  --surface: #000000;
+  --surface-soft: #1a1a1a;
+  --ink: #f5f5f5;
+  --ink-soft: #a6a6a6;
+  --ink-faint: #8c8c8c;
+  --line: #2a2a2a;
+  --line-strong: #4d4d4d;
+  --accent: #f5f5f5;
+  --accent-deep: #ffffff;
+  --accent-wash: #1a1a1a;
+  --on-accent: #000000;
+  --signal-deep: #8c8c8c;
+  --protein: #f5f5f5;
+  --carbs: #999999;
+  --fat: #5c5c5c;
+  --success: #f5f5f5;
+  --warning: #a6a6a6;
+  --danger: #ff5a4f;
+  --danger-deep: #ff7a71;
+  --danger-wash: #2b0d0b;
+  --success-wash: #1a1a1a;
+  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Sofia Sans", -apple-system, "Segoe UI", sans-serif;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sheet: none;
+}
+
+html[data-design="gaunt"][data-theme="light"] {
+  --paper: #ffffff;
+  --paper-deep: #dedede;
+  --surface: #ffffff;
+  --surface-soft: #f0f0f0;
+  --ink: #0a0a0a;
+  --ink-soft: #555555;
+  --ink-faint: #6b6b6b;
+  --line: #dedede;
+  --line-strong: #b0b0b0;
+  --accent: #0a0a0a;
+  --accent-deep: #333333;
+  --accent-wash: #f0f0f0;
+  --on-accent: #ffffff;
+  --signal-deep: #6b6b6b;
+  --protein: #0a0a0a;
+  --carbs: #767676;
+  --fat: #b0b0b0;
+  --success: #0a0a0a;
+  --warning: #555555;
+  --danger: #c4221a;
+  --danger-deep: #9c1610;
+  --danger-wash: #fbe7e5;
+  --success-wash: #f0f0f0;
+}
+
+/* :where adds no specificity, so these rules win by order alone, like edits to the base files would. */
+:where(html[data-design="gaunt"]) {
+  h1,
+  .page-head h1 {
+    font-size: 3.4rem;
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: 0;
+  }
+
+  .wordmark {
+    font-size: 2.4rem;
+    font-weight: 300;
+    letter-spacing: 0;
+  }
+
+  .wordmark__seed {
+    width: 2px;
+    height: 28px;
+    border-radius: 0;
+  }
+
+  .opening__brand .wordmark {
+    font-size: 4rem;
+  }
+
+  .page-head__date {
+    font-size: 0.9rem;
+  }
+
+  .hero {
+    gap: 22px;
+    padding: 0;
+    background: none;
+  }
+
+  .hero__label {
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  .hero__number {
+    align-items: flex-end;
+    margin: 14px 0 0 -6px;
+    font-size: clamp(9rem, 54vw, 15rem);
+    font-weight: 200;
+    font-variant-numeric: proportional-nums;
+    line-height: 0.76;
+    letter-spacing: -0.02em;
+  }
+
+  .hero__number small {
+    padding-bottom: 4px;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .hero__meta {
+    margin-top: 24px;
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+
+  .stack {
+    gap: 0;
+    height: 3px;
+    border-radius: 0;
+  }
+
+  .stack span {
+    border-radius: 0;
+  }
+
+  .macro__track {
+    display: none;
+  }
+
+  .macro__dot {
+    width: 3px;
+    height: 14px;
+    border-radius: 0;
+  }
+
+  .macro__top {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .macro__value {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .week__day i {
+    height: 2px;
+    border-radius: 0;
+  }
+
+  .week__day.is-active b {
+    background: var(--paper);
+  }
+
+  .week__day.is-active b.is-over {
+    background: var(--danger);
+  }
+
+  .meals {
+    gap: 14px;
+  }
+
+  .meal {
+    padding: 0;
+    background: none;
+  }
+
+  .meal__add,
+  .meal__add:hover,
+  .meal-slot:hover {
+    background: none;
+  }
+
+  .meal .log-row {
+    border-top: 0;
+  }
+
+  .meal-slot {
+    min-height: 48px;
+    padding: 0 9px 0 0;
+    border: 0;
+  }
+
+  .meal-slot,
+  .meal__head h2,
+  .section__head h2,
+  .panel-head h2,
+  .settings-heading h2 {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .log-row__title {
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .log-row__meta,
+  .log-row__macros {
+    font-size: 0.85rem;
+  }
+
+  .log-row__energy strong {
+    font-size: 1.05rem;
+  }
+
+  .button,
+  .tabbar__capture {
+    border-radius: 0;
+  }
+
+  .tabbar {
+    border-top: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--paper);
+  }
+
+  .tabbar__item span {
+    font-size: 0.8rem;
+  }
+
+  .tabbar__capture {
+    height: 46px;
+  }
+
+  .rail-nav__item,
+  .rail-nav__capture {
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .rail-nav__item {
+    padding: 0;
+  }
+
+  .rail-nav__item:hover,
+  .rail-nav__item.is-active {
+    background: none;
+  }
+
+  .lead {
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .intake-panel,
+  .weight-panel,
+  .you-budget {
+    padding: 0;
+    background: none;
+  }
+
+  .weight-panel__head h2,
+  .you-budget__number strong {
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-variant-numeric: proportional-nums;
+    line-height: 0.8;
+    letter-spacing: 0;
+  }
+
+  .weight-panel__head h2 {
+    margin-top: 8px;
+    font-size: 6rem;
+  }
+
+  .you-budget__number strong {
+    font-size: clamp(7rem, 40vw, 11rem);
+  }
+
+  .you-budget__macros {
+    border-top: 0;
+  }
+
+  .intake-chart__bar {
+    width: 2px;
+    border-radius: 0;
+    background: var(--ink-faint);
+  }
+
+  .intake-chart__bar.is-today {
+    width: 8px;
+    background: var(--ink);
+  }
+
+  .intake-chart__bar.is-over {
+    background: var(--danger);
+  }
+
+  .coverage-item__track,
+  .detail-micro__track,
+  .micro-sheet__track {
+    height: 2px;
+    border-radius: 0;
+  }
+
+  .settings-heading {
+    border-bottom: 0;
+  }
+
+  .settings-group,
+  .ai-status {
+    background: none;
+  }
+
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 0;
+    border-bottom: 0;
+  }
+
+  .settings-row__icon,
+  .ai-status__icon,
+  .add-menu__option-icon {
+    display: none;
+  }
+
+  .ai-status {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0;
+  }
+
+  .ai-status.is-ready {
+    border-left: 0;
+  }
+
+  .unit-switch,
+  .range-switch,
+  .meal-picker,
+  .sex-picker {
+    padding: 0;
+    border: 0;
+    background: var(--surface-soft);
+  }
+
+  .unit-switch button,
+  .range-switch__item,
+  .meal-picker__item,
+  .sex-picker button {
+    min-height: 44px;
+    border-radius: 0;
+  }
+
+  .sheet {
+    border-color: var(--line-strong);
+  }
+
+  .sheet__head,
+  .sheet__footer {
+    border: 0;
+  }
+
+  .sheet__close,
+  .sheet__back {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sheet__heading h2,
+  .capture-intro h3,
+  .capture-setup__head h3,
+  .capture-loading h3,
+  .capture-error h3,
+  .portion__head h3,
+  .detail__head h3 {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .add-menu__capture-copy strong {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .add-menu__icon,
+  .capture-photo__aperture {
+    border: 0;
+  }
+
+  .add-menu__options {
+    background: none;
+  }
+
+  .add-menu__option {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 9px 0;
+    border-bottom: 0;
+  }
+
+  .add-menu__option strong {
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .nutrition-preview,
+  .review-total {
+    border: 0;
+    background: var(--surface-soft);
+  }
+
+  .nutrition-preview__energy strong,
+  .detail__energy strong,
+  .review-total strong,
+  .goal-suggestion strong {
+    font-family: var(--font-display);
+    font-size: 3.4rem;
+    font-weight: 300;
+    font-variant-numeric: proportional-nums;
+    line-height: 0.85;
+    letter-spacing: 0;
+  }
+
+  .nutrition-preview__macros strong,
+  .review-total__macros strong {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 380px) {
+    .settings-row--units,
+    .ai-status {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-row--units .unit-switch,
+    .ai-status .button {
+      grid-column: 1;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .page-head h1 {
+      font-size: 4.6rem;
+    }
+  }
+}

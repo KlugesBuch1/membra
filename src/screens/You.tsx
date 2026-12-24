@@ -7,6 +7,7 @@ import {
   KeyRound,
   MonitorDown,
   Moon,
+  Palette,
   Ruler,
   Sun,
   Trash2,
@@ -23,7 +24,7 @@ import { formatWeight, toDisplayRate, trimNumber, weightUnit } from "../lib/unit
 import { useInstallPrompt } from "../lib/useInstallPrompt";
 import { GoalSheet } from "../flows/GoalSheet";
 import type { AppData, Units } from "../lib/types";
-import type { Theme } from "../lib/theme";
+import { designs, type Design, type Theme } from "../lib/theme";
 
 const appVersion = "0.1.0";
 
@@ -37,10 +38,14 @@ export function You({
   install,
   theme,
   onThemeChange,
+  design,
+  onDesignChange,
 }: {
   install: ReturnType<typeof useInstallPrompt>;
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
+  design: Design;
+  onDesignChange: (design: Design) => void;
 }) {
   const { data, updateSettings, importData, clearAll, notify } = useRyuk();
   const [goalOpen, setGoalOpen] = useState(false);
@@ -188,6 +193,28 @@ export function You({
               >
                 Imperial
               </button>
+            </div>
+          </div>
+          <div className="settings-row settings-row--units">
+            <span className="settings-row__icon">
+              <Palette size={17} aria-hidden="true" />
+            </span>
+            <span className="settings-row__main">
+              <strong>Design</strong>
+              <small>Lettering, colors and layout</small>
+            </span>
+            <div className="unit-switch" role="group" aria-label="Design">
+              {designs.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={design === option.id ? "is-active" : ""}
+                  aria-pressed={design === option.id}
+                  onClick={() => onDesignChange(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
           <div className="settings-row settings-row--units">

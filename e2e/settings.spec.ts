@@ -15,13 +15,13 @@ test("edits the daily budget, switches units and logs a weight", async ({ page }
 
   await page.getByRole("button", { name: "Imperial" }).click();
   await page.getByRole("button", { name: "Progress", exact: true }).click();
-  await expect(page.getByText("2,400 target")).toBeVisible();
+  await expect(page.locator(".intake-chart__target")).toHaveText("2,400");
 
   await page.getByRole("button", { name: "Log weight" }).click();
   await page.getByLabel(/Weight in lb/).fill("176.4");
   await page.getByRole("button", { name: "Save weight" }).click();
+  await expect(page.locator("#weight-heading")).toHaveText("176.4 lb");
   await page.getByRole("button", { name: "You", exact: true }).click();
-  await expect(page.locator(".you-budget__note")).toContainText("176.4 lb");
 
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(page.getByLabel("Height feet")).toBeVisible();
@@ -105,9 +105,8 @@ test("suggests new calories from weekly average weight and applies them", async 
   await page.getByRole("button", { name: "Import backup" }).click();
   await page.getByRole("button", { name: "Progress", exact: true }).click();
   const check = page.locator(".weekly-check");
-  await expect(check).toContainText("79.60 kg avg");
-  await expect(check).toContainText("Lower your calories from 2,350 to 2,200.");
-  await check.getByRole("button", { name: "Set 2,200 kcal" }).click();
+  await expect(check).toContainText("79.60 kg");
+  await check.getByRole("button", { name: "Lower to 2,200 kcal" }).click();
   await expect(check).toContainText("Next check on Monday, 15 Jun");
   await page.getByRole("button", { name: "You", exact: true }).click();
   await expect(page.locator(".you-budget__number strong")).toHaveText("2,200");

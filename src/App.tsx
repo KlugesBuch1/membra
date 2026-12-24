@@ -116,10 +116,9 @@ function Toast() {
 
 function Opening() {
   return (
-    <div className="opening" role="status" aria-live="polite">
+    <div className="opening" role="status" aria-label="Opening your diary">
       <div className="opening__brand">
         <Wordmark />
-        <span className="eyebrow">Opening your diary</span>
       </div>
       <div className="opening__lines" aria-hidden="true">
         <span />
@@ -190,9 +189,6 @@ export default function App() {
           onChange={setTab}
           onAdd={() => openAdd(logRequest)}
         />
-        <div className="rail__foot">
-          <span>Stored only on this device</span>
-        </div>
       </aside>
 
       <div className="app-column">

@@ -1,14 +1,13 @@
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Camera, ChevronRight, PencilLine, Search, Sparkles } from "lucide-react";
+import { Camera, ChevronRight, Search } from "lucide-react";
 import { MealPicker } from "../components/MealPicker";
 import { Sheet } from "../components/Sheet";
 import { useRyuk } from "../lib/data";
-import { relativeDate } from "../lib/date";
+import { isToday, relativeDate } from "../lib/date";
 import {
   commonFoodIds,
   foodById,
   foodServing,
-  foods,
   groupCommonFoods,
   searchFoods,
 } from "../lib/foods";
@@ -19,7 +18,7 @@ import {
   mealForTime,
   mealLabels,
 } from "../lib/nutrition";
-import type { Food, MealType, Nutrients } from "../lib/types";
+import type { Food, MealType } from "../lib/types";
 
 type Mode = "menu" | "search" | "portion" | "quick";
 
@@ -31,28 +30,6 @@ type AddMealSheetProps = {
   onClose: () => void;
   onOpenCapture: () => void;
 };
-
-function MacroPreview({ nutrients }: { nutrients: Nutrients }) {
-  return (
-    <div className="nutrition-preview">
-      <div className="nutrition-preview__energy">
-        <strong>{formatCalories(nutrients.calories)}</strong>
-        <span>kcal</span>
-      </div>
-      <div className="nutrition-preview__macros">
-        <span>
-          <strong>{formatNutrientValue(nutrients.protein)}</strong> protein
-        </span>
-        <span>
-          <strong>{formatNutrientValue(nutrients.carbs)}</strong> carbs
-        </span>
-        <span>
-          <strong>{formatNutrientValue(nutrients.fat)}</strong> fat
-        </span>
-      </div>
-    </div>
-  );
-}
 
 export function AddMealSheet({
   open,
@@ -166,17 +143,14 @@ export function AddMealSheet({
       : mode === "search"
         ? "Find a food"
         : mode === "portion"
-          ? "Portion"
+          ? (selectedFood?.name ?? "Portion")
           : "Quick numbers";
-
-  const eyebrow = `${relativeDate(date)} · ${mealLabels[meal]}`;
 
   const footer =
     mode === "portion" ? (
       <div className="sheet-action">
         <div className="sheet-action__total">
           <strong>{formatCalories(serving.calories)} kcal</strong>
-          <span>to {mealLabels[meal].toLowerCase()}</span>
         </div>
         <button
           type="button"
@@ -189,10 +163,6 @@ export function AddMealSheet({
       </div>
     ) : mode === "quick" ? (
       <div className="sheet-action">
-        <div className="sheet-action__total">
-          <strong>{formatCalories(quickCaloriesNumber)} kcal</strong>
-          <span>to {mealLabels[meal].toLowerCase()}</span>
-        </div>
         <button type="button" className="button button--accent" onClick={logQuick} disabled={!canQuickAdd}>
           Log it
         </button>
@@ -203,7 +173,7 @@ export function AddMealSheet({
     <Sheet
       open={open}
       title={title}
-      eyebrow={eyebrow}
+      eyebrow={isToday(date) ? undefined : relativeDate(date)}
       onClose={onClose}
       onBack={mode !== "menu" ? goBack : undefined}
       footer={footer}
@@ -219,7 +189,6 @@ export function AddMealSheet({
           >
             <span className="add-menu__capture-copy">
               <strong>Scan a meal</strong>
-              <span>Photo or description, estimated then checked.</span>
             </span>
             <span className="add-menu__icon">
               <Camera size={25} strokeWidth={1.7} aria-hidden="true" />
@@ -232,43 +201,16 @@ export function AddMealSheet({
               className="add-menu__option"
               onClick={() => setMode("search")}
             >
-              <span className="add-menu__option-icon">
-                <Search size={20} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span>
-                <strong>Search foods</strong>
-                <small>Offline reference values, {foods.length} foods</small>
-              </span>
+              <strong>Search foods</strong>
               <ChevronRight size={18} aria-hidden="true" />
             </button>
             <button type="button" className="add-menu__option" onClick={() => setMode("quick")}>
-              <span className="add-menu__option-icon">
-                <PencilLine size={20} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span>
-                <strong>Quick numbers</strong>
-                <small>You already know the calories</small>
-              </span>
+              <strong>Quick numbers</strong>
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
 
-          {!data?.settings.ai.model ? (
-            <p className="add-menu__note">
-              <Sparkles size={15} aria-hidden="true" />
-              AI is optional. Connect an OpenAI-compatible model in You.
-            </p>
-          ) : (
-            <p className="add-menu__note">
-              <Sparkles size={15} aria-hidden="true" />
-              Estimates use {data.settings.ai.model}. Check them before you save.
-            </p>
-          )}
-
-          <div className="meal-choose">
-            <span className="field-label">Meal</span>
-            <MealPicker value={meal} onChange={setMeal} />
-          </div>
+          <MealPicker value={meal} onChange={setMeal} />
         </div>
       ) : null}
 
@@ -289,10 +231,6 @@ export function AddMealSheet({
 
           {query.trim() ? (
             <div className="food-results">
-              <div className="food-results__head">
-                <span className="field-label">Results</span>
-                <span>{searchResults.length}</span>
-              </div>
               {searchResults.length > 0 ? (
                 searchResults.map((food) => {
                   const calories = foodServing(food, food.servingGrams).calories;
@@ -305,9 +243,7 @@ export function AddMealSheet({
                     >
                       <span className="food-option__main">
                         <strong>{food.name}</strong>
-                        <small>
-                          {food.category} · {food.servingLabel}
-                        </small>
+                        <small>{food.servingLabel}</small>
                       </span>
                       <span className="food-option__cal">
                         {formatCalories(calories)}
@@ -318,29 +254,22 @@ export function AddMealSheet({
                 })
               ) : (
                 <div className="search-empty">
-                  <p>No reference food matches “{query}”.</p>
+                  <p>No match for “{query}”.</p>
                   <button type="button" className="text-link" onClick={() => setMode("quick")}>
-                    Log the calories by hand instead
-                    <ChevronRight size={15} aria-hidden="true" />
+                    Log the calories by hand
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <div className="food-results">
-              <div className="food-results__head">
-                <span className="field-label">{data?.recentFoodIds.length ? "Recent and common" : "Common foods"}</span>
-                <span>{recentFoods.length}</span>
-              </div>
               {recentFoods.map((food) => {
                 const calories = foodServing(food, food.servingGrams).calories;
                 return (
                   <button key={food.id} type="button" className="food-option" onClick={() => selectFood(food)}>
                     <span className="food-option__main">
                       <strong>{food.name}</strong>
-                      <small>
-                        {food.category} · {food.servingLabel}
-                      </small>
+                      <small>{food.servingLabel}</small>
                     </span>
                     <span className="food-option__cal">
                       {formatCalories(calories)}
@@ -356,14 +285,6 @@ export function AddMealSheet({
 
       {mode === "portion" && selectedFood ? (
         <div className="portion">
-          <div className="portion__head">
-            <span className="eyebrow">{selectedFood.category}</span>
-            <h3>{selectedFood.name}</h3>
-            <p>{selectedFood.servingLabel} is {selectedFood.servingGrams} g</p>
-          </div>
-
-          <MacroPreview nutrients={serving} />
-
           <div className="portion__choices">
             {[
               { label: "Half", grams: Math.round(selectedFood.servingGrams / 2) },
@@ -404,31 +325,24 @@ export function AddMealSheet({
             </span>
           </label>
 
-          <div className="portion__micros">
+          <div className="macro-line">
             <span>
-              Fiber <strong>{formatNutrientValue(serving.fiber)} g</strong>
+              <strong>{formatNutrientValue(serving.protein)} g</strong> protein
             </span>
             <span>
-              Sodium <strong>{formatNutrientValue(serving.sodium)} mg</strong>
+              <strong>{formatNutrientValue(serving.carbs)} g</strong> carbs
             </span>
             <span>
-              Iron <strong>{formatNutrientValue(serving.iron, 1)} mg</strong>
+              <strong>{formatNutrientValue(serving.fat)} g</strong> fat
             </span>
           </div>
 
-          <div className="meal-choose">
-            <span className="field-label">Meal</span>
-            <MealPicker value={meal} onChange={setMeal} />
-          </div>
+          <MealPicker value={meal} onChange={setMeal} />
         </div>
       ) : null}
 
       {mode === "quick" ? (
         <div className="quick-form">
-          <div className="quick-form__intro">
-            <p>Log the number you know. Macros can stay blank.</p>
-          </div>
-
           <label className="field">
             <span className="field-label">What was it?</span>
             <input
@@ -507,10 +421,7 @@ export function AddMealSheet({
             />
           </label>
 
-          <div className="meal-choose">
-            <span className="field-label">Meal</span>
-            <MealPicker value={meal} onChange={setMeal} />
-          </div>
+          <MealPicker value={meal} onChange={setMeal} />
         </div>
       ) : null}
     </Sheet>

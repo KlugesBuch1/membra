@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { Sheet } from "../components/Sheet";
 import { useRyuk } from "../lib/data";
-import { formatDateLong, todayKey } from "../lib/date";
+import { todayKey } from "../lib/date";
 import { formatWeight, toDisplayWeight, toKilograms, weightUnit } from "../lib/units";
 
 
@@ -66,7 +66,6 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
     <Sheet
       open={open}
       title="Weight"
-      eyebrow="A single number, once a day"
       onClose={onClose}
       footer={
         <div className="sheet-action">
@@ -75,12 +74,7 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
               <Trash2 size={15} aria-hidden="true" />
               Remove
             </button>
-          ) : (
-            <div className="sheet-action__total">
-              <strong>{existing ? "Existing" : "New"}</strong>
-              <span>{existing ? formatDateLong(date) : "Weigh-in"}</span>
-            </div>
-          )}
+          ) : null}
           <button type="button" className="button button--accent" onClick={save}>
             <Check size={16} aria-hidden="true" />
             {existing ? "Update weight" : "Save weight"}
@@ -89,12 +83,8 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
       }
     >
       <div className="weight-form">
-        <p className="weight-form__lede">
-          Day-to-day weight moves with water and food. The trend on the next screen is the useful part.
-        </p>
-
         <label className="field">
-          <span className="field-label">Weight in {weightUnit(units)}</span>
+          <span className="sr-only">Weight in {weightUnit(units)}</span>
           <span className="weight-input">
             <input
               type="number"
@@ -127,12 +117,6 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
         {error ? (
           <p className="form-error" role="alert">
             {error}
-          </p>
-        ) : null}
-
-        {existing ? (
-          <p className="weight-form__existing">
-            There is already a weigh-in for this date. Saving replaces it.
           </p>
         ) : null}
       </div>

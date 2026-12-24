@@ -1,7 +1,7 @@
 import { Sheet } from "../components/Sheet";
 import { useRyuk } from "../lib/data";
 import { dayTotals } from "../lib/nutrition";
-import { relativeDate } from "../lib/date";
+import { isToday, relativeDate } from "../lib/date";
 import {
   formatNutrientValue,
   microDefinitions,
@@ -25,14 +25,11 @@ export function MicroSheet({
   return (
     <Sheet
       open={open}
-      title="Micronutrients"
-      eyebrow={relativeDate(date)}
+      title="Nutrients"
+      eyebrow={isToday(date) ? undefined : relativeDate(date)}
       onClose={onClose}
     >
       <div className="micro-sheet">
-        <p className="micro-sheet__lede">
-          Values are estimates from your food entries. Targets are general references, not medical advice.
-        </p>
         <div className="micro-sheet__list">
           {microDefinitions.map((definition) => {
             const value = totals[definition.key];
@@ -55,10 +52,6 @@ export function MicroSheet({
                     style={{ width: `${Math.min(100, Math.max(0, ratio))}%` }}
                   />
                 </span>
-                <div className="micro-sheet__row-foot">
-                  <span>{definition.direction === "limit" ? "Upper guide" : "Daily target"}</span>
-                  <span className={over ? "is-over" : ""}>{Math.round(Math.max(0, ratio))}%</span>
-                </div>
               </div>
             );
           })}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Minus, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { nextCheckFrom, rescaleTargets, weeklyCheck } from "../lib/checkin";
 import { useRyuk } from "../lib/data";
 import {
@@ -23,7 +23,6 @@ import {
 } from "../lib/nutrition";
 import {
   formatWeight,
-  toDisplayWeight,
   toDisplayRate,
   trimNumber,
   weightUnit,
@@ -50,25 +49,23 @@ function WeeklyCheckPanel() {
   const message = (() => {
     switch (check.status) {
       case "settling":
-        return `Your targets changed, so new averages are building up. Next check on ${formatDateLong(check.nextCheck)}.`;
+        return `Next check on ${formatDateLong(check.nextCheck)}.`;
       case "weigh":
-        return "Weigh in on at least 4 days a week. The check needs three full weeks, Monday to Sunday.";
+        return "Weigh in at least 4 days a week for three weeks.";
       case "on-track":
-        return "You are on track. Keep your calories where they are.";
+        return "On track.";
       case "watch":
-        return "Last week was off your goal. One week can be water, so wait for the next average.";
+        return "Off your goal last week. That can be water, so wait one more.";
       case "log-food":
-        return "Your average is off your goal. Log food on at least 4 days a week to get a new calorie target.";
+        return "Off your goal. Log food at least 4 days a week to get a new target.";
       case "intake":
         return `You ate about ${formatCalories(Math.abs(check.intakeDifference))} kcal a day ${
           check.intakeDifference > 0 ? "over" : "under"
-        } your target. Stick to the target before changing it.`;
+        } your target.`;
       case "limit":
-        return "Your average is off your goal, but your calories should not go further that way. Choose a different goal.";
+        return "Off your goal, but your calories should not go further that way. Choose a different goal.";
       case "change":
-        return `${check.calories > targets.calories ? "Raise" : "Lower"} your calories from ${formatCalories(
-          targets.calories,
-        )} to ${formatCalories(check.calories)}.`;
+        return null;
     }
   })();
 
@@ -86,22 +83,24 @@ function WeeklyCheckPanel() {
       <ul>
         {check.weeks.map((week) => (
           <li key={week.start}>
-            <span>Week of {formatDateNumeric(week.start)}</span>
+            <span>{formatDateNumeric(week.start)}</span>
             <strong>
-              {week.averageKg === null ? "–" : `${formatWeight(week.averageKg, units, 2)} ${weightUnit(units)} avg`}
+              {week.averageKg === null
+                ? `${week.count}/7 days`
+                : `${formatWeight(week.averageKg, units, 2)} ${weightUnit(units)}`}
             </strong>
-            <span>{week.count}/7 days</span>
           </li>
         ))}
       </ul>
-      <p>
-        Goal {rate(check.goalKg)} a week
-        {check.changeKg === null ? "" : ` · average ${rate(check.changeKg)} a week`}
-      </p>
-      <p className="weekly-check__message">{message}</p>
+      {check.changeKg === null ? null : (
+        <p>
+          {rate(check.changeKg)} a week, goal {rate(check.goalKg)}
+        </p>
+      )}
+      {message ? <p className="weekly-check__message">{message}</p> : null}
       {check.status === "change" ? (
         <button type="button" className="button button--accent" onClick={() => apply(check.calories)}>
-          Set {formatCalories(check.calories)} kcal
+          {check.calories > targets.calories ? "Raise" : "Lower"} to {formatCalories(check.calories)} kcal
         </button>
       ) : null}
     </section>
@@ -131,11 +130,6 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
   const averageCalories = logged.length
     ? Math.round(logged.reduce((total, item) => total + item.totals.calories, 0) / logged.length)
     : 0;
-  const averageTarget = logged.length
-    ? logged.reduce((total, item) => total + item.target, 0) / logged.length
-    : targets.calories;
-  const averageDifference = averageCalories - averageTarget;
-  const proteinHits = logged.filter((item) => item.totals.protein >= targets.protein).length;
   const maxCalories = Math.max(targets.calories, ...stats.map((item) => item.totals.calories), 1) * 1.08;
   const targetLine = (targets.calories / maxCalories) * 100;
 
@@ -146,8 +140,6 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
   const trend = weightTrendPerWeek(weights);
   const trendDisplay = trend === null ? null : toDisplayRate(trend, units);
   const firstWeight = weights[0];
-  const weightChange =
-    latestWeight && firstWeight ? toDisplayWeight(latestWeight.weightKg - firstWeight.weightKg, units) : null;
 
   const firstTime = weights.length > 1 ? fromDateKey(weights[0].date).getTime() : 0;
   const lastTime = weights.length > 1 ? fromDateKey(weights[weights.length - 1].date).getTime() : 0;
@@ -178,25 +170,6 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
     };
   });
 
-  const weekNote = (() => {
-    if (logged.length === 0) {
-      return "No meals logged in this range yet. The next entry is enough to begin.";
-    }
-    const comparison =
-      Math.abs(averageDifference) < 10
-        ? "about level with your target"
-        : `${formatCalories(Math.abs(averageDifference))} kcal ${averageDifference > 0 ? "above" : "below"} your target`;
-    const firstSentence = `You logged ${logged.length} of ${range} days. Average intake was ${formatCalories(averageCalories)} kcal, ${comparison}.`;
-    const proteinSentence = `Protein reached its target on ${proteinHits} of ${logged.length} logged ${logged.length === 1 ? "day" : "days"}.`;
-    const weightSentence =
-      trendDisplay === null
-        ? "Two weigh-ins will add a weight trend."
-        : Math.abs(trendDisplay) < 0.05
-          ? "Weight is holding about level."
-          : `Weight is trending ${trendDisplay < 0 ? "down" : "up"} ${Math.abs(trendDisplay).toFixed(1)} ${unit} per week.`;
-    return `${firstSentence} ${proteinSentence} ${weightSentence}`;
-  })();
-
   const directionIcon =
     trendDisplay === null || Math.abs(trendDisplay) < 0.05
       ? Minus
@@ -208,12 +181,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
   return (
     <div className="page page--trends">
       <header className="page-head">
-        <div>
-          <h1>Progress</h1>
-          <p className="page-head__date">
-            {formatDateNumeric(days[0])} – {formatDateNumeric(days[days.length - 1])}
-          </p>
-        </div>
+        <h1>Progress</h1>
         <div className="range-switch" role="group" aria-label="Chart range">
           {ranges.map((option) => (
             <button
@@ -229,25 +197,20 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
         </div>
       </header>
 
-      <p className="lead">{weekNote}</p>
-
       <section className="intake-panel" aria-labelledby="intake-heading">
-        <div className="panel-head">
-          <div>
-            <h2 id="intake-heading">Calories</h2>
-            <span className="panel-head__note">
-              {logged.length ? `${formatCalories(averageCalories)} avg · ` : ""}
-              {formatCalories(targets.calories)} target
-            </span>
-          </div>
-        </div>
+        <span className="panel-head__note">Average calories</span>
+        <h2 id="intake-heading">
+          {logged.length ? formatCalories(averageCalories) : "–"} <small>kcal</small>
+        </h2>
 
         <div className="intake-chart" aria-hidden="true">
           <div className="intake-chart__plot">
             <div
               className="intake-chart__target"
               style={{ bottom: `calc(${targetLine}% - 1px)` }}
-            />
+            >
+              {formatCalories(targets.calories)}
+            </div>
             {logged.length === 0 ? (
               <p className="intake-chart__empty">No meals in this range.</p>
             ) : (
@@ -281,6 +244,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
           </div>
         </div>
         <ul className="sr-only">
+          <li>Target: {formatCalories(targets.calories)} kcal</li>
           {stats.map((item) => (
             <li key={item.day}>
               {formatDateLong(item.day)}:{" "}
@@ -304,9 +268,8 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
               )}
             </h2>
           </div>
-          <button type="button" className="text-button" onClick={onOpenWeight}>
-            Log weight
-            <ArrowRight size={14} aria-hidden="true" />
+          <button type="button" className="meal__add" onClick={onOpenWeight} aria-label="Log weight">
+            <Plus size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -354,36 +317,21 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
               </div>
             </div>
 
-            <div className="weight-panel__foot">
-              <span className="weight-trend">
+            {trendDisplay !== null ? (
+              <p className="weight-trend">
                 <DirectionIcon size={16} aria-hidden="true" />
-                {trendDisplay === null
-                  ? "Log one more weigh-in for a trend"
-                  : `${signed(trendDisplay)} ${unit} / week`}
-              </span>
-              {weightChange !== null && weights.length > 1 ? (
-                <span>
-                  {signed(weightChange)} {unit} across this range
-                </span>
-              ) : null}
-            </div>
+                {signed(trendDisplay)} {unit} a week
+              </p>
+            ) : null}
           </>
-        ) : (
-          <div className="weight-empty">
-            <p>Log a weight to see the trend.</p>
-            <button type="button" className="button button--ink button--small" onClick={onOpenWeight}>
-              Log the first weight
-            </button>
-          </div>
-        )}
+        ) : null}
       </section>
 
       <WeeklyCheckPanel />
 
       <section className="coverage-section" aria-labelledby="coverage-heading">
         <div className="section__head">
-          <h2 id="coverage-heading">Nutrient coverage</h2>
-          <span className="section__note">Average of logged days</span>
+          <h2 id="coverage-heading">Average nutrients</h2>
         </div>
         <div className="coverage-grid">
           {microAverages.map(({ definition, average, ratio }) => (
@@ -391,8 +339,7 @@ export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
               <div>
                 <span>{definition.short}</span>
                 <span>
-                  {formatNutrientValue(average, definition.decimals)} /{" "}
-                  {formatNutrientValue(targets[definition.key], definition.decimals)} {definition.unit}
+                  {formatNutrientValue(average, definition.decimals)} {definition.unit}
                 </span>
               </div>
               <span className="coverage-item__track" aria-hidden="true">

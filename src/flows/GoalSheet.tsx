@@ -7,10 +7,7 @@ import { todayKey } from "../lib/date";
 import {
   calculateTargets,
   formatCalories,
-  formatNutrientValue,
-  microDefinitions,
   microTargets,
-  trainingCalories,
 } from "../lib/nutrition";
 import {
   centimetersFromFeet,
@@ -211,14 +208,9 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     <Sheet
       open={open}
       title="Daily targets"
-      eyebrow="Your day, your numbers"
       onClose={onClose}
       footer={
         <div className="sheet-action">
-          <div className="sheet-action__total">
-            <strong>{formatCalories(parseNumber(calories) || 0)} kcal</strong>
-            <span>Per day</span>
-          </div>
           <button type="button" className="button button--accent" onClick={save}>
             <Check size={16} aria-hidden="true" />
             Save targets
@@ -228,9 +220,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
     >
       <div className="goal-form">
         <section className="goal-section">
-          <div className="goal-section__head">
-            <span className="field-label">Aim</span>
-          </div>
           <div className="aim-picker" role="group" aria-label="Aim">
             {aims.map((item) => {
               const Icon = item.icon;
@@ -265,10 +254,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
         </section>
 
         <section className="goal-section">
-          <div className="goal-section__head">
-            <span className="field-label">Body</span>
-            <span>Only used to estimate</span>
-          </div>
           <div className="goal-grid">
             <label className="field">
               <span className="field-label">Weight, {unit}</span>
@@ -345,8 +330,8 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
           </div>
 
           <div className="sex-field">
-            <span className="field-label">Sex used for the formula</span>
-            <div className="sex-picker" role="group" aria-label="Sex used for the formula">
+            <span className="field-label">Sex</span>
+            <div className="sex-picker" role="group" aria-label="Sex">
               {[
                 { value: "female" as const, label: "Female" },
                 { value: "male" as const, label: "Male" },
@@ -368,21 +353,14 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
         <section className="goal-suggestion">
           <div>
-            <span className="eyebrow">Suggested budget</span>
+            <span className="eyebrow">Suggested</span>
             {suggested ? (
               <>
                 <strong>{formatCalories(suggested.calories)} kcal</strong>
-                <p>
-                  {suggested.protein} g protein · {suggested.carbs} g carbs · {suggested.fat} g fat ·{" "}
-                  {suggested.fiber} g fiber
-                </p>
-                <p>
-                  Assumes a mostly seated day with up to 8,000 steps. Training days add{" "}
-                  {trainingCalories(profile)} kcal, marked in the journal.
-                </p>
+                <p>For up to 8,000 steps a day, before training.</p>
               </>
             ) : (
-              <p>Finish the body fields to see a suggested daily budget.</p>
+              <p>Fill in weight, height and age.</p>
             )}
           </div>
           <button
@@ -391,15 +369,11 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
             onClick={useSuggestion}
             disabled={!suggested}
           >
-            Use suggestion
+            Use
           </button>
         </section>
 
         <section className="goal-targets">
-          <div className="goal-section__head">
-            <span className="field-label">Daily targets</span>
-            <span>Editable</span>
-          </div>
           <div className="goal-grid goal-grid--targets">
             <label className="field">
               <span className="field-label">Calories</span>
@@ -462,25 +436,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
               />
             </label>
           </div>
-          <div className="goal-micros">
-            <span className="field-label">Micronutrients, from calories</span>
-            <ul>
-              {microDefinitions
-                .filter((definition) => definition.key !== "fiber")
-                .map((definition) => (
-                  <li key={definition.key}>
-                    <span>{definition.short}</span>
-                    <strong>
-                      {formatNutrientValue(
-                        microTargets(parseNumber(calories) || 0, sex)[definition.key],
-                        definition.decimals,
-                      )}{" "}
-                      {definition.unit}
-                    </strong>
-                  </li>
-                ))}
-            </ul>
-          </div>
         </section>
 
         {error ? (
@@ -488,10 +443,6 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
             {error}
           </p>
         ) : null}
-
-        <p className="goal-note">
-          This is an estimate from a standard formula, not medical or dietetic advice. Targets can be edited by hand.
-        </p>
       </div>
     </Sheet>
   );

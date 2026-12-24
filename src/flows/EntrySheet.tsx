@@ -1,13 +1,12 @@
 import { useLayoutEffect, useState } from "react";
-import { Check, ChevronLeft, PencilLine, Trash2 } from "lucide-react";
+import { Check, PencilLine, Trash2 } from "lucide-react";
 import { Sheet } from "../components/Sheet";
 import { useRyuk } from "../lib/data";
-import { formatDateLong, formatTime } from "../lib/date";
+import { formatTime } from "../lib/date";
 import {
   formatCalories,
   formatNutrientValue,
   itemNutrients,
-  mealLabels,
   microDefinitions,
   percent,
   sumNutrients,
@@ -102,8 +101,7 @@ export function EntrySheet({
   return (
     <Sheet
       open={open}
-      title="Meal detail"
-      eyebrow={`${formatDateLong(entry.date)} · ${mealLabels[entry.meal]}`}
+      title={entry.title}
       onClose={onClose}
       footer={footer}
     >
@@ -111,24 +109,15 @@ export function EntrySheet({
         {entry.photo ? <img className="detail__photo" src={entry.photo} alt="" /> : null}
 
         <div className="detail__head">
-          <div>
-            <h3>{entry.title}</h3>
-            <p>
-              {formatTime(entry.createdAt)} · {entry.items.length} {entry.items.length === 1 ? "item" : "items"} ·{" "}
-              {entry.source === "ai" ? "AI estimate" : entry.source === "quick" ? "Quick add" : "Food library"}
-            </p>
-          </div>
+          <p>
+            {formatTime(entry.createdAt)}
+            {entry.source === "ai" ? ", AI estimate" : ""}
+          </p>
           <div className="detail__energy">
             <strong>{formatCalories(totals.calories)}</strong>
             <span>kcal</span>
           </div>
         </div>
-
-        {entry.source === "ai" ? (
-          <p className="estimate-note">
-            Estimated from your photo or description. Check the portions and values before relying on them.
-          </p>
-        ) : null}
 
         <div className="detail__macros">
           <div>
@@ -150,17 +139,12 @@ export function EntrySheet({
         </div>
 
         <section className="detail__section">
-          <div className="detail__section-head">
-            <h4>Ingredients</h4>
-            {editing ? <span>Edit the grams</span> : null}
-          </div>
           <div className="detail-items">
-            {entry.items.map((item, index) => {
+            {entry.items.map((item) => {
               const current = editing ? draft.find((draftItem) => draftItem.id === item.id) ?? item : item;
               const nutrition = itemNutrients(current);
               return (
                 <div className="detail-item" key={item.id}>
-                  <span className="detail-item__number">{String(index + 1).padStart(2, "0")}</span>
                   <span className="detail-item__name">
                     <strong>{item.name}</strong>
                     {editing ? (
@@ -190,8 +174,7 @@ export function EntrySheet({
 
         <section className="detail__section">
           <div className="detail__section-head">
-            <h4>Micronutrients</h4>
-            <span>Per meal / target</span>
+            <h4>Nutrients</h4>
           </div>
           <div className="detail-micros">
             {microDefinitions.map((definition) => {
@@ -203,11 +186,7 @@ export function EntrySheet({
                 <div key={definition.key} className="detail-micro">
                   <span className="detail-micro__label">{definition.label}</span>
                   <span className="detail-micro__value">
-                    {formatNutrientValue(value, definition.decimals)}
-                    <small>
-                      {" "}
-                      / {formatNutrientValue(target, definition.decimals)} {definition.unit}
-                    </small>
+                    {formatNutrientValue(value, definition.decimals)} {definition.unit}
                   </span>
                   <span className="detail-micro__track" aria-hidden="true">
                     <span
@@ -222,21 +201,7 @@ export function EntrySheet({
         </section>
 
         {entry.note ? (
-          <div className="detail__note">
-            <span className="eyebrow">Note</span>
-            <p>{entry.note}</p>
-          </div>
-        ) : null}
-
-        {entry.source === "ai" && entry.confidence ? (
-          <p className="detail__confidence">Model confidence: {entry.confidence}</p>
-        ) : null}
-
-        {editing ? (
-          <p className="edit-hint">
-            <ChevronLeft size={14} aria-hidden="true" />
-            Percentages stay tied to the original per-gram values.
-          </p>
+          <p className="detail__note">{entry.note}</p>
         ) : null}
       </div>
     </Sheet>

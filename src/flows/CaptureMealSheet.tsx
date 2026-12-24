@@ -4,11 +4,9 @@ import {
   Aperture,
   Camera,
   Check,
-  ChevronRight,
   ImagePlus,
   LoaderCircle,
   RefreshCw,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -17,7 +15,7 @@ import { MealPicker } from "../components/MealPicker";
 import { Sheet } from "../components/Sheet";
 import { AIError, estimateMeal, isAiConfigured } from "../lib/ai";
 import { useRyuk } from "../lib/data";
-import { relativeDate } from "../lib/date";
+import { isToday, relativeDate } from "../lib/date";
 import { newId } from "../lib/id";
 import { preparePhoto, type PreparedPhoto } from "../lib/image";
 import {
@@ -25,11 +23,10 @@ import {
   formatNutrientValue,
   mealForTime,
   mealLabels,
-  microDefinitions,
   scaleNutrients,
   sumNutrients,
 } from "../lib/nutrition";
-import type { Confidence, MealEstimate, MealType, Nutrients } from "../lib/types";
+import type { MealEstimate, MealType, Nutrients } from "../lib/types";
 
 type Phase = "compose" | "loading" | "review" | "error";
 
@@ -50,12 +47,6 @@ function withGrams(item: DraftItem, grams: number): Partial<DraftItem> {
   return { grams, nutrients: scaleNutrients(item.aiNutrients, grams / item.aiGrams) };
 }
 
-const confidenceLabels: Record<Confidence, string> = {
-  low: "Low confidence",
-  medium: "Medium confidence",
-  high: "High confidence",
-};
-
 function DraftRow({
   item,
   index,
@@ -71,7 +62,6 @@ function DraftRow({
   const sliderStep = sliderMax > 600 ? 5 : 1;
   return (
     <div className="review-item">
-      <span className="review-item__index">{String(index + 1).padStart(2, "0")}</span>
       <div className="review-item__main">
         <input
           className="review-item__name"
@@ -96,10 +86,6 @@ function DraftRow({
           />
           <span>g</span>
         </label>
-        <span className="review-item__macros">
-          P {formatNutrientValue(item.nutrients.protein)} · C {formatNutrientValue(item.nutrients.carbs)} · F{" "}
-          {formatNutrientValue(item.nutrients.fat)}
-        </span>
       </div>
       <div className="review-item__side">
         <span>{formatCalories(item.nutrients.calories)} kcal</span>
@@ -291,24 +277,12 @@ export function CaptureMealSheet({
           ? "Estimate failed"
           : "New meal";
 
-  const eyebrow = phase === "loading" || phase === "review" || phase === "error" ? "AI estimate" : relativeDate(date);
-  const composeStatus = !configured
-    ? { title: "No model yet", detail: "Bring your own model" }
-    : photo
-      ? { title: "Photo ready", detail: `${mealLabels[meal]} · ${relativeDate(date)}` }
-      : description.trim()
-        ? { title: "Notes ready", detail: `${mealLabels[meal]} · ${relativeDate(date)}` }
-        : { title: "Photo or description", detail: "Add either to estimate" };
 
   const footer = showSetup
     ? undefined
     : phase === "compose"
       ? (
           <div className="sheet-action">
-            <div className="sheet-action__total">
-              <strong>{composeStatus.title}</strong>
-              <span>{composeStatus.detail}</span>
-            </div>
             <button
               type="button"
               className="button button--accent"
@@ -316,7 +290,6 @@ export function CaptureMealSheet({
               disabled={configured && !canEstimate}
             >
               {configured ? "Estimate" : "Connect a model"}
-              {configured ? <ChevronRight size={17} aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
             </button>
           </div>
         )
@@ -325,9 +298,6 @@ export function CaptureMealSheet({
             <div className="sheet-action">
               <div className="sheet-action__total">
                 <strong>{formatCalories(totals.calories)} kcal</strong>
-                <span>
-                  {draft.length} {draft.length === 1 ? "ingredient" : "ingredients"} · {mealLabels[meal]}
-                </span>
               </div>
               <button type="button" className="button button--accent" onClick={logMeal} disabled={!draft.length}>
                 <Check size={17} aria-hidden="true" />
@@ -342,7 +312,7 @@ export function CaptureMealSheet({
       open={open}
       full
       title={titleText}
-      eyebrow={eyebrow}
+      eyebrow={isToday(date) ? undefined : relativeDate(date)}
       onClose={close}
       onBack={
         showSetup
@@ -380,30 +350,12 @@ export function CaptureMealSheet({
 
       {showSetup ? (
         <div className="capture-setup">
-          <div className="capture-setup__head">
-            <Sparkles size={18} aria-hidden="true" />
-            <div>
-              <h3>Use your own endpoint.</h3>
-              <p>
-                Use any OpenAI-compatible endpoint, including a local model. There is no hosted AI and no
-                subscription.
-              </p>
-            </div>
-          </div>
           <AiConnectionForm onSaved={() => setShowSetup(false)} submitLabel="Save and continue" />
-          <button type="button" className="text-button" onClick={() => setShowSetup(false)}>
-            Back to the meal
-          </button>
         </div>
       ) : null}
 
       {phase === "compose" && !showSetup ? (
         <div className="capture-compose">
-          <div className="capture-intro">
-            <h3>Add a photo or description.</h3>
-            <p>The model turns it into ingredients. Check them before anything is logged.</p>
-          </div>
-
           {photo ? (
             <div className="capture-photo capture-photo--filled">
               <img src={photo.full} alt="Meal preview" />
@@ -434,7 +386,6 @@ export function CaptureMealSheet({
                 )}
               </span>
               <strong>{preparing ? "Preparing photo…" : "Take a photo"}</strong>
-              <span>Top-down and evenly lit works best.</span>
             </button>
           )}
 
@@ -443,7 +394,6 @@ export function CaptureMealSheet({
               <ImagePlus size={16} aria-hidden="true" />
               Choose from library
             </button>
-            {photo ? <span>Saved only as a thumbnail on this device</span> : <span>Or describe it below</span>}
           </div>
 
           {localError ? (
@@ -453,7 +403,7 @@ export function CaptureMealSheet({
           ) : null}
 
           <label className="field">
-            <span className="field-label">Add context</span>
+            <span className="field-label">Description</span>
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -463,18 +413,7 @@ export function CaptureMealSheet({
             />
           </label>
 
-          <div className="meal-choose">
-            <span className="field-label">Meal</span>
-            <MealPicker value={meal} onChange={setMeal} />
-          </div>
-
-          <div className="capture-model">
-            <span className={configured ? "capture-model__dot is-ready" : "capture-model__dot"} aria-hidden="true" />
-            <span>{configured ? config?.model : "No model connected yet"}</span>
-            <button type="button" onClick={() => setShowSetup(true)}>
-              {configured ? "Change" : "Set up"}
-            </button>
-          </div>
+          <MealPicker value={meal} onChange={setMeal} />
         </div>
       ) : null}
 
@@ -488,9 +427,6 @@ export function CaptureMealSheet({
             <span className="capture-scan__corner capture-scan__corner--bl" aria-hidden="true" />
             <span className="capture-scan__corner capture-scan__corner--br" aria-hidden="true" />
           </div>
-          <span className="eyebrow">Estimate in progress</span>
-          <h3>Reading the meal.</h3>
-          <p>Splitting it into ingredients and estimating portions.</p>
           <button type="button" className="button button--ghost button--small" onClick={stop}>
             Stop
           </button>
@@ -502,8 +438,6 @@ export function CaptureMealSheet({
           <span className="capture-error__icon">
             <AlertTriangle size={24} strokeWidth={1.6} aria-hidden="true" />
           </span>
-          <span className="eyebrow">Nothing was logged</span>
-          <h3>No estimate this time.</h3>
           <p>{errorMessage}</p>
           {errorDetail ? (
             <details className="capture-error__detail">
@@ -520,7 +454,6 @@ export function CaptureMealSheet({
               Adjust the meal
             </button>
           </div>
-          <p className="capture-error__hint">The photo and your description are still here.</p>
         </div>
       ) : null}
 
@@ -532,16 +465,9 @@ export function CaptureMealSheet({
           <div className="capture-review__head">
             {photo ? (
               <img src={photo.thumbnail} alt="" />
-            ) : (
-              <span className="capture-review__mark" aria-hidden="true">
-                <Sparkles size={20} strokeWidth={1.6} />
-              </span>
-            )}
+            ) : null}
             <div>
-              <div className="confidence">
-                <span className={`confidence__dot confidence__dot--${estimate?.confidence ?? "medium"}`} />
-                {confidenceLabels[estimate?.confidence ?? "medium"]}
-              </div>
+              {estimate?.confidence === "low" ? <p className="confidence">Low confidence</p> : null}
               <label className="review-title">
                 <span className="sr-only">Meal name</span>
                 <textarea
@@ -551,18 +477,10 @@ export function CaptureMealSheet({
                   maxLength={100}
                 />
               </label>
-              <span className="capture-review__date">
-                {relativeDate(date)} · {mealLabels[meal]}
-              </span>
             </div>
           </div>
 
           {estimate?.note ? <p className="estimate-note">{estimate.note}</p> : null}
-
-          <div className="review-section-head">
-            <h3>What the model saw</h3>
-            <span>Slide portions or remove</span>
-          </div>
 
           <div className="review-items">
             {draft.map((item, index) => (
@@ -579,48 +497,22 @@ export function CaptureMealSheet({
           </div>
 
           {draft.length === 0 ? (
-            <p className="review-empty">Every ingredient was removed. Go back and estimate again, or log the meal by hand.</p>
+            <p className="review-empty">No ingredients left. Go back to estimate again.</p>
           ) : (
             <>
-              <div className="review-total">
-                <div>
-                  <span className="eyebrow">Meal total</span>
-                  <strong>{formatCalories(totals.calories)} kcal</strong>
-                </div>
-                <div className="review-total__macros">
-                  <span>
-                    <strong>{formatNutrientValue(totals.protein)}</strong> protein
-                  </span>
-                  <span>
-                    <strong>{formatNutrientValue(totals.carbs)}</strong> carbs
-                  </span>
-                  <span>
-                    <strong>{formatNutrientValue(totals.fat)}</strong> fat
-                  </span>
-                </div>
+              <div className="macro-line">
+                <span>
+                  <strong>{formatNutrientValue(totals.protein)} g</strong> protein
+                </span>
+                <span>
+                  <strong>{formatNutrientValue(totals.carbs)} g</strong> carbs
+                </span>
+                <span>
+                  <strong>{formatNutrientValue(totals.fat)} g</strong> fat
+                </span>
               </div>
 
-              <div className="review-micros">
-                {microDefinitions
-                  .filter((definition) => ["fiber", "sodium", "calcium", "iron"].includes(definition.key))
-                  .map((definition) => (
-                    <span key={definition.key}>
-                      {definition.short}
-                      <strong>
-                        {formatNutrientValue(totals[definition.key], definition.decimals)} {definition.unit}
-                      </strong>
-                    </span>
-                  ))}
-              </div>
-
-              <div className="meal-choose">
-                <span className="field-label">Meal</span>
-                <MealPicker value={meal} onChange={setMeal} />
-              </div>
-
-              <p className="review-caution">
-                An estimate, not a measurement. If the plate was very different, adjust the grams or start over.
-              </p>
+              <MealPicker value={meal} onChange={setMeal} />
             </>
           )}
         </div>

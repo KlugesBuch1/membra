@@ -98,19 +98,10 @@ html[data-design="gaunt"][data-theme="light"] {
     font-size: 4rem;
   }
 
-  .page-head__date {
-    font-size: 0.9rem;
-  }
-
   .hero {
     gap: 22px;
     padding: 0;
     background: none;
-  }
-
-  .hero__label {
-    font-size: 1.05rem;
-    font-weight: 400;
   }
 
   .hero__number {
@@ -208,7 +199,7 @@ html[data-design="gaunt"][data-theme="light"] {
   .meal-slot,
   .meal__head h2,
   .section__head h2,
-  .panel-head h2,
+  .weekly-check h2,
   .settings-heading h2 {
     font-family: var(--font-display);
     font-size: 2.1rem;
@@ -222,12 +213,7 @@ html[data-design="gaunt"][data-theme="light"] {
     font-weight: 500;
   }
 
-  .log-row__meta,
-  .log-row__macros {
-    font-size: 0.85rem;
-  }
-
-  .log-row__energy strong {
+  .log-row__energy {
     font-size: 1.05rem;
   }
 
@@ -266,11 +252,6 @@ html[data-design="gaunt"][data-theme="light"] {
     background: none;
   }
 
-  .lead {
-    font-size: 1.2rem;
-    color: var(--ink);
-  }
-
   .intake-panel,
   .weight-panel,
   .you-budget {
@@ -278,6 +259,7 @@ html[data-design="gaunt"][data-theme="light"] {
     background: none;
   }
 
+  .intake-panel h2,
   .weight-panel__head h2,
   .you-budget__number strong {
     font-family: var(--font-display);
@@ -287,6 +269,7 @@ html[data-design="gaunt"][data-theme="light"] {
     letter-spacing: 0;
   }
 
+  .intake-panel h2,
   .weight-panel__head h2 {
     margin-top: 8px;
     font-size: 6rem;
@@ -337,19 +320,9 @@ html[data-design="gaunt"][data-theme="light"] {
     border-bottom: 0;
   }
 
-  .settings-row__icon,
-  .ai-status__icon,
-  .add-menu__option-icon {
-    display: none;
-  }
-
   .ai-status {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 0;
-  }
-
-  .ai-status.is-ready {
-    border-left: 0;
   }
 
   .unit-switch,
@@ -385,11 +358,8 @@ html[data-design="gaunt"][data-theme="light"] {
   }
 
   .sheet__heading h2,
-  .capture-intro h3,
-  .capture-setup__head h3,
   .capture-loading h3,
   .capture-error h3,
-  .portion__head h3,
   .detail__head h3 {
     font-family: var(--font-display);
     font-size: 2.5rem;
@@ -424,15 +394,7 @@ html[data-design="gaunt"][data-theme="light"] {
     font-weight: 500;
   }
 
-  .nutrition-preview,
-  .review-total {
-    border: 0;
-    background: var(--surface-soft);
-  }
-
-  .nutrition-preview__energy strong,
   .detail__energy strong,
-  .review-total strong,
   .goal-suggestion strong {
     font-family: var(--font-display);
     font-size: 3.4rem;
@@ -440,14 +402,6 @@ html[data-design="gaunt"][data-theme="light"] {
     font-variant-numeric: proportional-nums;
     line-height: 0.85;
     letter-spacing: 0;
-  }
-
-  .nutrition-preview__macros strong,
-  .review-total__macros strong {
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 600;
-    line-height: 1.4;
   }
 
   @media (max-width: 380px) {

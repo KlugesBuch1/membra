@@ -21,7 +21,7 @@ test("a logged food survives a reload and its portion can be adjusted", async ({
   await expect(page.locator(".log-row").filter({ hasText: "Banana" })).toBeVisible();
 
   await page.locator(".log-row").filter({ hasText: "Banana" }).click();
-  await expect(page.getByRole("heading", { name: "Meal detail" })).toBeVisible();
+  await expect(page.locator(".sheet").getByRole("heading", { name: "Banana" })).toBeVisible();
   await page.getByRole("button", { name: "Adjust portions" }).click();
   const grams = page.getByLabel("Banana grams");
   await grams.fill("236");

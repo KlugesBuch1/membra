@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, LoaderCircle, PlugZap } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { useRyuk } from "../lib/data";
 import { AIError, testModel } from "../lib/ai";
 
@@ -131,14 +131,6 @@ export function AiConnectionForm({
 
   return (
     <div className="ai-form">
-      <div className="ai-form__intro">
-        <span className="ai-form__badge">
-          <PlugZap size={15} aria-hidden="true" />
-          Bring your own model
-        </span>
-        <p>Any OpenAI-compatible chat endpoint with image support will work.</p>
-      </div>
-
       <label className="field">
         <span className="field-label">Provider</span>
         <select
@@ -188,7 +180,7 @@ export function AiConnectionForm({
       <div className="reasoning-field">
         <div>
           <strong>Reasoning</strong>
-          <small>On for DeepSeek and other thinking models. Leave it off for GPT-4o, Gemini and local vision models.</small>
+          <small>For DeepSeek and other thinking models</small>
         </div>
         <button
           type="button"
@@ -206,7 +198,7 @@ export function AiConnectionForm({
       </div>
 
       <p className="ai-form__privacy">
-        API keys live in the .env file on your Ryuk server. Each request passes through it to the provider you choose.
+        Meals are sent to this provider. Its API key goes in .env on your server.
       </p>
 
       {message ? (

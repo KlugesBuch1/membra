@@ -88,7 +88,7 @@ test("connects a model, reviews an estimate and logs it", async ({ page }) => {
     ),
   });
   await expect(page.locator(".capture-photo--filled img")).toBeVisible();
-  await page.getByLabel("Add context").fill("Chicken, white rice and avocado. Homemade dressing.");
+  await page.getByLabel("Description").fill("Chicken, white rice and avocado. Homemade dressing.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
 
   await expect(page.getByRole("heading", { name: "Estimating" })).toBeVisible();
@@ -106,9 +106,8 @@ test("connects a model, reviews an estimate and logs it", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("added");
   await expect(page.locator(".log-row").filter({ hasText: "Chicken rice bowl" })).toBeVisible();
   await page.locator(".log-row").filter({ hasText: "Chicken rice bowl" }).click();
-  await expect(page.getByRole("heading", { name: "Meal detail" })).toBeVisible();
+  await expect(page.locator(".sheet").getByRole("heading", { name: "Chicken rice bowl" })).toBeVisible();
   await expect(page.getByText("AI estimate", { exact: false })).toBeVisible();
-  await expect(page.locator(".estimate-note")).toBeVisible();
 });
 
 test("connects DeepSeek with reasoning and leaves it off for other models", async ({ page }) => {
@@ -129,12 +128,12 @@ test("connects DeepSeek with reasoning and leaves it off for other models", asyn
   await expect(page.getByRole("textbox", { name: "Base URL" })).toHaveValue("https://api.deepseek.com");
   await expect(page.getByRole("textbox", { name: "Model", exact: true })).toHaveValue("deepseek-flash");
   await page.getByRole("button", { name: "Save model" }).click();
-  await expect(page.locator(".ai-status")).toContainText("deepseek-flash · reasoning");
+  await expect(page.locator(".ai-status")).toContainText("deepseek-flash");
 
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.locator(".add-menu__capture").click();
-  await page.getByLabel("Add context").fill("Oatmeal with blueberries.");
+  await page.getByLabel("Description").fill("Oatmeal with blueberries.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
   expect(requestBody).toMatchObject({
@@ -148,12 +147,11 @@ test("connects DeepSeek with reasoning and leaves it off for other models", asyn
   await page.getByRole("button", { name: "Manage", exact: true }).click();
   await page.getByRole("switch", { name: "Think before answering" }).click();
   await page.getByRole("button", { name: "Save model" }).click();
-  await expect(page.locator(".ai-status")).not.toContainText("reasoning");
 
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.locator(".add-menu__capture").click();
-  await page.getByLabel("Add context").fill("Oatmeal with blueberries.");
+  await page.getByLabel("Description").fill("Oatmeal with blueberries.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
   expect(requestBody).toMatchObject({ model: "deepseek-flash", reasoning: false });
@@ -183,7 +181,7 @@ test("keeps a failed estimate out of the diary and can retry", async ({ page }) 
   await page.getByRole("button", { name: "Connect a model", exact: true }).click();
   await page.getByRole("textbox", { name: "Model", exact: true }).fill("google/gemini-2.5-flash");
   await page.getByRole("button", { name: "Save and continue" }).click();
-  await page.getByLabel("Add context").fill("A bowl of rice and chicken.");
+  await page.getByLabel("Description").fill("A bowl of rice and chicken.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
 
   await expect(page.getByRole("heading", { name: "Estimate failed" })).toBeVisible();
@@ -194,7 +192,7 @@ test("keeps a failed estimate out of the diary and can retry", async ({ page }) 
   await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.locator(".add-menu__capture").click();
   fail = false;
-  await page.getByLabel("Add context").fill("A bowl of rice and chicken.");
+  await page.getByLabel("Description").fill("A bowl of rice and chicken.");
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check the plate" })).toBeVisible();
 });

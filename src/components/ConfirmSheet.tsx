@@ -4,7 +4,6 @@ import { Sheet } from "./Sheet";
 export function ConfirmSheet({
   open,
   title,
-  eyebrow,
   children,
   confirmLabel,
   closeLabel = "Cancel",
@@ -14,7 +13,6 @@ export function ConfirmSheet({
 }: {
   open: boolean;
   title: string;
-  eyebrow?: string;
   children: ReactNode;
   confirmLabel: string;
   closeLabel?: string;
@@ -26,7 +24,6 @@ export function ConfirmSheet({
     <Sheet
       open={open}
       title={title}
-      eyebrow={eyebrow}
       onClose={onClose}
       footer={
         <div className="sheet-action sheet-action--split">

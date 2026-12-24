@@ -94,25 +94,12 @@ html[data-design="ledger"][data-theme="light"] {
     line-height: 0.8;
   }
 
-  .page-head__date {
-    margin-top: 14px;
-    font-size: 0.9rem;
-  }
-
   .hero {
     padding: 0 0 22px;
     border: 0;
     border-top-color: var(--accent);
     background: none;
     border-bottom: 1px solid var(--line-strong);
-  }
-
-  .hero__label {
-    font-size: 1.3rem;
-    font-weight: 500;
-    color: var(--ink);
-    font-family: var(--font-display);
-    line-height: 1;
   }
 
   .hero__number {
@@ -408,10 +395,6 @@ html[data-design="ledger"][data-theme="light"] {
     border-bottom: 1px solid var(--line-strong);
   }
 
-  .add-menu__option-icon {
-    display: none;
-  }
-
   .meal-picker {
     gap: 0;
     padding: 0;
@@ -421,18 +404,6 @@ html[data-design="ledger"][data-theme="light"] {
 
   .meal-picker__item {
     border-radius: 0;
-  }
-
-  .portion__head h3 {
-    font-family: var(--font-display);
-    font-size: 1.9rem;
-    font-weight: 600;
-  }
-
-  .nutrition-preview__energy strong {
-    font-family: var(--font-display);
-    font-size: 2.7rem;
-    font-weight: 600;
   }
 
   .log-row {
@@ -445,21 +416,7 @@ html[data-design="ledger"][data-theme="light"] {
     font-weight: 400;
   }
 
-  .log-row__meta {
-    font-size: 0.8rem;
-  }
-
-  .log-row__macros {
-    font-size: 0.75rem;
-  }
-
   .log-row__energy {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 4px;
-  }
-
-  .log-row__energy strong {
     font-size: 0.95rem;
   }
 
@@ -472,12 +429,6 @@ html[data-design="ledger"][data-theme="light"] {
   .detail__energy strong {
     font-family: var(--font-display);
     font-size: 2rem;
-    font-weight: 600;
-  }
-
-  .review-total strong {
-    font-family: var(--font-display);
-    font-size: 2.3rem;
     font-weight: 600;
   }
 
@@ -498,12 +449,6 @@ html[data-design="ledger"][data-theme="light"] {
     background: none;
   }
 
-  .panel-head h2 {
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    font-weight: 600;
-  }
-
   .intake-chart__plot {
     gap: 2px;
   }
@@ -519,6 +464,7 @@ html[data-design="ledger"][data-theme="light"] {
     border-top: 1px solid var(--line-strong);
   }
 
+  .intake-panel h2,
   .weight-panel__head h2 {
     font-family: var(--font-display);
     font-size: 3.6rem;
@@ -556,6 +502,7 @@ html[data-design="ledger"][data-theme="light"] {
     border-bottom: 1px solid var(--line-strong);
   }
 
+  .weekly-check h2,
   .settings-heading h2 {
     font-family: var(--font-display);
     font-size: 1.8rem;
@@ -570,10 +517,6 @@ html[data-design="ledger"][data-theme="light"] {
   .settings-row {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 10px 0;
-  }
-
-  .settings-row__icon {
-    display: none;
   }
 
   .unit-switch {
@@ -591,14 +534,6 @@ html[data-design="ledger"][data-theme="light"] {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 14px 0;
     background: none;
-  }
-
-  .ai-status.is-ready {
-    border-left: 0;
-  }
-
-  .ai-status__icon {
-    display: none;
   }
 
   .sex-picker button {

@@ -23,7 +23,6 @@ import {
   microDefinitions,
   percent,
   targetsForDate,
-  trainingCalories,
 } from "../lib/nutrition";
 import type { LogEntry, MealType } from "../lib/types";
 
@@ -58,14 +57,12 @@ export function Journal({
   const totals = dayNutrients(entries);
   const targets = targetsForDate(data, date);
   const isTraining = data.trainingDays.includes(date);
-  const trainingExtra = trainingCalories(data.settings.goal);
   const remaining = targets.calories - totals.calories;
   const over = remaining < 0;
   const macroKcal = macros.reduce((sum, macro) => sum + totals[macro.key] * macro.kcal, 0);
   // Segments share the bar by macro kcal; once over target the bar fills and scales down.
   const stackScale = Math.max(targets.calories, macroKcal, 1);
   const days = lastNDays(stripEnd, 7);
-  const title = relativeDate(date);
 
   const pick = (next: string) => {
     if (next > today) return;
@@ -82,12 +79,7 @@ export function Journal({
   return (
     <div className="page page--journal">
       <header className="page-head">
-        <div>
-          <h1>{title}</h1>
-          {title === "Today" || title === "Yesterday" ? (
-            <p className="page-head__date">{formatDateLong(date)}</p>
-          ) : null}
-        </div>
+        <h1>{relativeDate(date)}</h1>
         {!isToday(date) ? (
           <button
             type="button"
@@ -142,13 +134,12 @@ export function Journal({
 
       <section className={over ? "hero is-over" : "hero"} aria-label="Energy budget">
         <div>
-          <span className="hero__label">{over ? "Over budget" : "Left"}</span>
           <div className="hero__number">
             {formatCalories(Math.abs(remaining))}
-            <small>kcal</small>
+            <small>{over ? "kcal over" : "kcal left"}</small>
           </div>
           <p className="hero__meta">
-            <strong>{formatCalories(totals.calories)}</strong> eaten of {formatCalories(targets.calories)}
+            <strong>{formatCalories(totals.calories)}</strong> of {formatCalories(targets.calories)} eaten
           </p>
         </div>
         <button
@@ -158,8 +149,7 @@ export function Journal({
           onClick={() => toggleTrainingDay(date)}
         >
           <Dumbbell size={17} aria-hidden="true" />
-          <strong>Training day</strong>
-          <span>+{trainingExtra} kcal</span>
+          Training day
         </button>
         <div
           className="stack"
@@ -239,8 +229,7 @@ export function Journal({
         <div className="section__head">
           <h2 id="nutrients-heading">Nutrients</h2>
           <button type="button" className="text-button" onClick={onOpenMicros}>
-            All {microDefinitions.length}
-            <ChevronRight size={14} aria-hidden="true" />
+            All
           </button>
         </div>
         <div className="coverage-grid">
@@ -255,8 +244,7 @@ export function Journal({
                 <div>
                   <span>{definition.label}</span>
                   <span className={isOver ? "is-over" : undefined}>
-                    {formatNutrientValue(value, definition.decimals)} /{" "}
-                    {formatNutrientValue(targets[key], definition.decimals)} {definition.unit}
+                    {formatNutrientValue(value, definition.decimals)} {definition.unit}
                   </span>
                 </div>
                 <span className="coverage-item__track" aria-hidden="true">

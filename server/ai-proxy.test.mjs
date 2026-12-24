@@ -16,7 +16,7 @@ function mockUpstream(handler) {
   });
 }
 
-test("forwards the chat request to an OpenAI-compatible endpoint", async () => {
+test("forwards the chat request with the custom key from the environment", async (t) => {
   let received = null;
   const upstream = await mockUpstream((request, response) => {
     let body = "";
@@ -35,9 +35,14 @@ test("forwards the chat request to an OpenAI-compatible endpoint", async () => {
     });
   });
 
+  process.env.CUSTOM_BASE_URL = `${upstream.url}/`;
+  process.env.CUSTOM_API_KEY = "test-key";
+  t.after(() => {
+    delete process.env.CUSTOM_BASE_URL;
+    delete process.env.CUSTOM_API_KEY;
+  });
   const result = await proxyChat({
     baseUrl: upstream.url,
-    apiKey: "test-key",
     model: "test-model",
     messages: [{ role: "user", content: "Describe this meal." }],
   });
@@ -50,7 +55,7 @@ test("forwards the chat request to an OpenAI-compatible endpoint", async () => {
   await upstream.close();
 });
 
-test("keeps an explicit chat path and works without a key", async () => {
+test("never sends a key to an endpoint it does not belong to", async (t) => {
   let received = null;
   const upstream = await mockUpstream((request, response) => {
     received = { path: request.url, auth: request.headers.authorization };
@@ -61,9 +66,17 @@ test("keeps an explicit chat path and works without a key", async () => {
     });
   });
 
+  process.env.OPENAI_API_KEY = "openai-key";
+  process.env.CUSTOM_BASE_URL = `${upstream.url}/other`;
+  process.env.CUSTOM_API_KEY = "custom-key";
+  t.after(() => {
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.CUSTOM_BASE_URL;
+    delete process.env.CUSTOM_API_KEY;
+  });
   await proxyChat({
     baseUrl: `${upstream.url}/v1/chat/completions?ignored=yes`,
-    apiKey: "",
+    apiKey: "sent-by-an-old-client",
     model: "local model",
     messages: [{ role: "user", content: "Hi" }],
   });
@@ -73,23 +86,53 @@ test("keeps an explicit chat path and works without a key", async () => {
   await upstream.close();
 });
 
-test("turns provider errors into readable proxy errors", async () => {
+test("sends a preset provider its own key and names the variable when it is missing", async (t) => {
+  let auth = null;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    auth = init.headers.Authorization;
+    return new Response("{}");
+  });
+  const saved = process.env.OPENAI_API_KEY;
+  t.after(() => {
+    if (saved === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = saved;
+  });
+  const payload = {
+    baseUrl: "https://api.openai.com/v1/",
+    model: "gpt-4o-mini",
+    messages: [{ role: "user", content: "Hi" }],
+  };
+
+  process.env.OPENAI_API_KEY = "openai-key";
+  await proxyChat(payload);
+  assert.equal(auth, "Bearer openai-key");
+
+  process.env.OPENAI_API_KEY = "";
+  await assert.rejects(proxyChat(payload), (error) => error.status === 400 && /OPENAI_API_KEY/.test(error.message));
+});
+
+test("turns provider errors into readable proxy errors without the key", async (t) => {
   const upstream = await mockUpstream((request, response) => {
     request.resume();
     request.on("end", () => {
       response.writeHead(401, { "Content-Type": "application/json" });
-      response.end(JSON.stringify({ error: { message: "Invalid key" } }));
+      response.end(JSON.stringify({ error: { message: "Invalid key sk-secret" } }));
     });
   });
 
+  process.env.CUSTOM_BASE_URL = upstream.url;
+  process.env.CUSTOM_API_KEY = "sk-secret";
+  t.after(() => {
+    delete process.env.CUSTOM_BASE_URL;
+    delete process.env.CUSTOM_API_KEY;
+  });
   await assert.rejects(
     proxyChat({
       baseUrl: upstream.url,
-      apiKey: "bad",
       model: "test-model",
       messages: [{ role: "user", content: "Hi" }],
     }),
-    (error) => error instanceof ProxyError && error.status === 502 && /Invalid key/.test(error.message),
+    (error) => error instanceof ProxyError && error.status === 502 && error.message === "Invalid key [hidden]",
   );
   await upstream.close();
 });
@@ -110,7 +153,6 @@ test("asks reasoning models to think before answering", async () => {
 
   await proxyChat({
     baseUrl: `${upstream.url}/v1`,
-    apiKey: "k",
     model: "deepseek-flash",
     reasoning: true,
     messages: [{ role: "user", content: "Hi" }],
@@ -120,7 +162,6 @@ test("asks reasoning models to think before answering", async () => {
 
   await proxyChat({
     baseUrl: `${upstream.url}/v1`,
-    apiKey: "k",
     model: "gpt-4o-mini",
     reasoning: false,
     messages: [{ role: "user", content: "Hi" }],
@@ -154,7 +195,6 @@ test("recovers the meal JSON when a reasoning model runs out of room", async () 
 
   const result = await proxyChat({
     baseUrl: upstream.url,
-    apiKey: "",
     model: "deepseek-flash",
     reasoning: true,
     messages: [{ role: "user", content: "Hi" }],

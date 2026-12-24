@@ -1,6 +1,14 @@
 const maxBodyBytes = 16 * 1024 * 1024;
 const maxResponseBytes = 4 * 1024 * 1024;
 
+// Must match the preset base URLs in src/components/AiConnectionForm.tsx.
+const keyNames = {
+  "https://api.deepseek.com": "DEEPSEEK_API_KEY",
+  "https://openrouter.ai/api/v1": "OPENROUTER_API_KEY",
+  "https://api.openai.com/v1": "OPENAI_API_KEY",
+  "https://generativelanguage.googleapis.com/v1beta/openai": "GEMINI_API_KEY",
+};
+
 export class ProxyError extends Error {
   constructor(message, status = 502) {
     super(message);
@@ -63,6 +71,21 @@ function endpointFor(baseUrl) {
   return url;
 }
 
+// The browser picks the URL, so a key only ever goes to the exact endpoint it belongs to.
+function keyFor(endpoint) {
+  for (const [baseUrl, name] of Object.entries(keyNames)) {
+    if (endpointFor(baseUrl).href !== endpoint.href) continue;
+    const key = process.env[name]?.trim();
+    if (!key) throw new ProxyError(`Add ${name} to the .env file on the Ryuk server, then restart it.`, 400);
+    return key;
+  }
+  const customUrl = process.env.CUSTOM_BASE_URL?.trim();
+  if (customUrl && URL.canParse(customUrl) && endpointFor(customUrl).href === endpoint.href) {
+    return process.env.CUSTOM_API_KEY?.trim();
+  }
+  return undefined;
+}
+
 function upstreamMessage(payload, fallback) {
   if (payload && typeof payload === "object") {
     const error = payload.error;
@@ -79,7 +102,7 @@ export async function proxyChat(payload) {
   if (!payload || typeof payload !== "object") {
     throw new ProxyError("The model request was empty.", 400);
   }
-  const { baseUrl, apiKey, model, messages, reasoning } = payload;
+  const { baseUrl, model, messages, reasoning } = payload;
   if (typeof baseUrl !== "string" || !baseUrl.trim()) {
     throw new ProxyError("Add a model base URL first.", 400);
   }
@@ -94,9 +117,8 @@ export async function proxyChat(payload) {
   const headers = {
     "Content-Type": "application/json",
   };
-  if (typeof apiKey === "string" && apiKey.trim()) {
-    headers.Authorization = `Bearer ${apiKey.trim()}`;
-  }
+  const apiKey = keyFor(endpoint);
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
   const body = {
     model: model.trim(),
@@ -109,7 +131,7 @@ export async function proxyChat(payload) {
     body.reasoning = { enabled: reasoning };
   }
 
-  const text = await requestUpstream(endpoint, headers, body);
+  const text = await requestUpstream(endpoint, headers, body, apiKey);
   let data;
   try {
     data = text ? JSON.parse(text) : {};
@@ -120,7 +142,7 @@ export async function proxyChat(payload) {
   return rescueThinkingOnly(data);
 }
 
-async function requestUpstream(endpoint, headers, body) {
+async function requestUpstream(endpoint, headers, body, apiKey) {
   let response;
   try {
     response = await fetch(endpoint, {
@@ -146,6 +168,9 @@ async function requestUpstream(endpoint, headers, body) {
   if (Buffer.byteLength(text, "utf8") > maxResponseBytes) {
     throw new ProxyError("The model returned an unexpectedly large response.", 502);
   }
+
+  // Some providers repeat the key in their errors.
+  if (apiKey) text = text.replaceAll(apiKey, "[hidden]");
 
   if (!response.ok) {
     let data;

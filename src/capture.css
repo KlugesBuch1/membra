@@ -377,43 +377,6 @@
   transform: translateX(20px);
 }
 
-.key-field {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 48px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.key-field:focus-within {
-  border-color: var(--accent);
-}
-
-.key-field input {
-  min-height: 46px;
-  border: 0;
-  background: transparent;
-}
-
-.key-field input:focus {
-  border-color: transparent;
-}
-
-.key-field__toggle {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
 .ai-form__message {
   display: flex;
   align-items: flex-start;

@@ -3,14 +3,19 @@ import { makeBackup, parseBackup } from "./backup";
 import { createEmptyData } from "./storage";
 
 describe("backups", () => {
-  it("writes a labelled backup without the API key", () => {
-    const data = createEmptyData();
-    data.settings.ai.apiKey = "secret-key";
-    const backup = makeBackup(data);
+  it("writes a labelled backup", () => {
+    const backup = makeBackup(createEmptyData());
     expect(backup.format).toBe("ryuk-backup");
     expect(backup.version).toBe(1);
-    expect(backup.data.settings.ai.apiKey).toBe("");
     expect(backup.data.settings.goal.weightKg).toBe(72);
+  });
+
+  it("drops an API key stored by an older version", () => {
+    const data = createEmptyData();
+    Object.assign(data.settings.ai, { model: "gpt-4o-mini", apiKey: "secret-key" });
+    const parsed = parseBackup(JSON.stringify(data));
+    expect(parsed.settings.ai.model).toBe("gpt-4o-mini");
+    expect(JSON.stringify(parsed)).not.toContain("secret-key");
   });
 
   it("parses the wrapped backup shape", () => {

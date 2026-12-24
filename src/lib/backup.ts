@@ -16,16 +16,7 @@ export function makeBackup(data: AppData): BackupFile {
     format: "ryuk-backup",
     version: 1,
     createdAt: new Date().toISOString(),
-    data: {
-      ...data,
-      settings: {
-        ...data.settings,
-        ai: {
-          ...data.settings.ai,
-          apiKey: "",
-        },
-      },
-    },
+    data,
   };
 }
 

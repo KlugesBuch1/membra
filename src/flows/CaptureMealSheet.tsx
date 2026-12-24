@@ -293,7 +293,7 @@ export function CaptureMealSheet({
 
   const eyebrow = phase === "loading" || phase === "review" || phase === "error" ? "AI estimate" : relativeDate(date);
   const composeStatus = !configured
-    ? { title: "No model yet", detail: "Bring your own key" }
+    ? { title: "No model yet", detail: "Bring your own model" }
     : photo
       ? { title: "Photo ready", detail: `${mealLabels[meal]} · ${relativeDate(date)}` }
       : description.trim()

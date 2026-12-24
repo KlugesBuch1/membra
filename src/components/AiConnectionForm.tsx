@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Eye, EyeOff, LoaderCircle, PlugZap } from "lucide-react";
+import { Check, LoaderCircle, PlugZap } from "lucide-react";
 import { useRyuk } from "../lib/data";
 import { AIError, testModel } from "../lib/ai";
 
@@ -60,9 +60,7 @@ export function AiConnectionForm({
   const [model, setModel] = useState(
     existing?.model || (matchingProvider && matchingProvider.id !== "custom" ? matchingProvider.model : ""),
   );
-  const [apiKey, setApiKey] = useState(existing?.apiKey ?? "");
   const [reasoning, setReasoning] = useState(existing?.reasoning ?? true);
-  const [showKey, setShowKey] = useState(false);
   const [testState, setTestState] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
@@ -88,16 +86,12 @@ export function AiConnectionForm({
       return "That base URL is not a valid URL.";
     }
     if (!model.trim()) return "Add the model name.";
-    if (provider !== "ollama" && provider !== "custom" && !apiKey.trim()) {
-      return "Add the API key for this provider.";
-    }
     return null;
   };
 
   const current = () => ({
     baseUrl: baseUrl.trim(),
     model: model.trim(),
-    apiKey: apiKey.trim(),
     reasoning,
   });
 
@@ -191,34 +185,6 @@ export function AiConnectionForm({
         />
       </label>
 
-      <div className="field">
-        <label className="field-label" htmlFor="ai-api-key">
-          API key {provider === "ollama" ? "(usually not needed)" : ""}
-        </label>
-        <span className="key-field">
-          <input
-            id="ai-api-key"
-            type={showKey ? "text" : "password"}
-            value={apiKey}
-            onChange={(event) => {
-              setApiKey(event.target.value);
-              setSaved(false);
-            }}
-            placeholder={provider === "ollama" ? "Leave empty for a local model" : "sk-…"}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button
-            type="button"
-            className="key-field__toggle"
-            onClick={() => setShowKey((value) => !value)}
-            aria-label={showKey ? "Hide API key" : "Show API key"}
-          >
-            {showKey ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
-          </button>
-        </span>
-      </div>
-
       <div className="reasoning-field">
         <div>
           <strong>Reasoning</strong>
@@ -240,7 +206,7 @@ export function AiConnectionForm({
       </div>
 
       <p className="ai-form__privacy">
-        The key stays in this browser. Each request passes through your Ryuk server to the provider you choose.
+        API keys live in the .env file on your Ryuk server. Each request passes through it to the provider you choose.
       </p>
 
       {message ? (

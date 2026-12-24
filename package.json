@@ -9,9 +9,9 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n web,api \"vite\" \"node --watch server/index.mjs\"",
+    "dev": "concurrently -k -n web,api \"vite\" \"node --env-file-if-exists=.env --watch server/index.mjs\"",
     "build": "tsc --noEmit && vite build",
-    "start": "node server/index.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:server": "node --test server/ai-proxy.test.mjs",

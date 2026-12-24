@@ -9,3 +9,5 @@ playwright-report
 scripts
 *.log
 coverage
+.env
+.env.*

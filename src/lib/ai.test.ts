@@ -104,15 +104,15 @@ describe("AI meal parsing", () => {
   });
 
   it("only calls a model configured with a URL and model name", () => {
-    expect(isAiConfigured({ baseUrl: "", model: "", apiKey: "", reasoning: true })).toBe(false);
+    expect(isAiConfigured({ baseUrl: "", model: "", reasoning: true })).toBe(false);
     expect(
-      isAiConfigured({ baseUrl: "https://openrouter.ai/api/v1", model: "google/gemini", apiKey: "", reasoning: true }),
+      isAiConfigured({ baseUrl: "https://openrouter.ai/api/v1", model: "google/gemini", reasoning: true }),
     ).toBe(true);
   });
 });
 
 describe("model replies", () => {
-  const config = { baseUrl: "https://api.test/v1", model: "deepseek-flash", apiKey: "sk-secret", reasoning: true };
+  const config = { baseUrl: "https://api.test/v1", model: "deepseek-flash", reasoning: true };
 
   function mockChat(body: unknown, status = 200) {
     const calls: Record<string, unknown>[] = [];
@@ -180,10 +180,5 @@ describe("model replies", () => {
     expect(answer).toContain("OK");
     expect(answer).toContain("does not need Reasoning");
     expect(call).toBe(2);
-  });
-
-  it("keeps the API key out of provider errors", async () => {
-    mockChat({ error: { message: "Invalid key sk-secret passed" } }, 401);
-    await expect(chatComplete(config, [{ role: "user", content: "Hi" }])).rejects.toThrow("Invalid key [hidden] passed");
   });
 });

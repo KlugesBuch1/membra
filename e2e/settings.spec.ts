@@ -29,7 +29,7 @@ test("edits the daily budget, switches units and logs a weight", async ({ page }
   await expect(page.getByLabel("Weight, lb")).toHaveValue("158.7");
 });
 
-test("exports a backup without the key, clears the diary and imports it back", async ({ page }) => {
+test("exports a backup, clears the diary and imports it back", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.locator(".add-menu__option").filter({ hasText: "Quick numbers" }).click();
@@ -40,7 +40,6 @@ test("exports a backup without the key, clears the diary and imports it back", a
   await page.getByRole("button", { name: "You", exact: true }).click();
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await page.getByRole("textbox", { name: "Model", exact: true }).fill("example/model");
-  await page.getByLabel(/^API key/).fill("sk-do-not-export");
   await page.getByRole("button", { name: "Save model" }).click();
   await expect(page.locator(".ai-status")).toContainText("example/model");
 
@@ -53,8 +52,6 @@ test("exports a backup without the key, clears the diary and imports it back", a
   const backup = JSON.parse(text);
   expect(backup.format).toBe("ryuk-backup");
   expect(backup.data.entries).toHaveLength(1);
-  expect(backup.data.settings.ai.apiKey).toBe("");
-  expect(text).not.toContain("sk-do-not-export");
 
   await page.getByRole("button", { name: /Delete everything/ }).click();
   await expect(page.getByRole("heading", { name: "Delete everything?" })).toBeVisible();

@@ -74,7 +74,6 @@ export type GoalProfile = {
 export type AIConfig = {
   baseUrl: string;
   model: string;
-  apiKey: string;
   reasoning: boolean;
 };
 

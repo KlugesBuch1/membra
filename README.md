@@ -2,7 +2,7 @@
 
 A food journal for one person, built for a phone. Photograph a meal or describe it, let a model you supply break it into ingredients, then check the portions before they reach the diary.
 
-Ryuk is a self-hostable PWA. The diary lives in the browser. The model key stays in the browser and goes with each request through your own server to the provider you choose. There is no account, no hosted database and no subscription.
+Ryuk is a self-hostable PWA. The diary lives in the browser. Model API keys stay in a `.env` file on the PC that hosts it; the browser never sees them. There is no account, no hosted database and no subscription.
 
 ## What it does
 
@@ -13,7 +13,7 @@ Ryuk is a self-hostable PWA. The diary lives in the browser. The model key stays
 - See 7-day or 30-day intake, weight trend and average nutrient coverage.
 - Search a small built-in food library offline, or log a meal from numbers you already know.
 - Keep meals, weights, targets and photos in IndexedDB with a local mirror for instant reloads.
-- Export a JSON backup and import it on another install. API keys are left out of backups.
+- Export a JSON backup and import it on another install.
 - Install it to the home screen and reopen it offline. A Node server proxies AI requests and serves the built app.
 
 Food values are reference estimates. AI estimates are approximations. Ryuk is not a medical device and does not give medical advice.
@@ -40,7 +40,7 @@ docker compose up --build -d
 
 Open `http://127.0.0.1:3000`. Set `RYUK_PORT` to use another host port. The container serves the app and the AI proxy; it does not store diary data.
 
-Ryuk has no server-side user accounts. If you put it on the public internet, put authentication in front of it at your reverse proxy. The AI endpoint accepts the provider URL and key from the browser, so an open instance is an open proxy.
+Ryuk has no server-side user accounts. If you put it on the public internet, put authentication in front of it at your reverse proxy. Anyone who can reach the server can spend your API keys, and the AI endpoint forwards to any provider URL the browser sends.
 
 Camera capture and home-screen installation on phones need HTTPS, except on `localhost`. Terminate TLS with Caddy, nginx, Traefik or Tailscale Serve.
 
@@ -50,10 +50,18 @@ Camera capture and home-screen installation on phones need HTTPS, except on `loc
 | --- | --- | --- |
 | `PORT` | `8787` | Port for the Node server |
 | `HOST` | `0.0.0.0` | Address the Node server listens on |
+| `DEEPSEEK_API_KEY` | | DeepSeek key |
+| `OPENROUTER_API_KEY` | | OpenRouter key |
+| `OPENAI_API_KEY` | | OpenAI key |
+| `GEMINI_API_KEY` | | Google Gemini key |
+| `CUSTOM_BASE_URL` | | Base URL of a custom endpoint that needs a key |
+| `CUSTOM_API_KEY` | | Key sent to `CUSTOM_BASE_URL` only |
+
+Put these in a `.env` file next to `package.json`; `.env.example` is a template. `npm start`, `npm run dev` and Docker Compose all read it. Restart after a change (`docker compose up -d` for Docker).
 
 ## Connect a model
 
-Open **You → AI model**. Pick a provider preset or enter any endpoint that implements `POST /chat/completions` with OpenAI-style image content. Set the model name and API key. Local models that do not need a key can use the Ollama preset or a custom endpoint.
+Add your provider's API key to `.env` on the hosting PC and restart Ryuk. Then open **You → AI model**. Pick a provider preset or enter any endpoint that implements `POST /chat/completions` with OpenAI-style image content. Set the model name. Local models that do not need a key can use the Ollama preset or a custom endpoint.
 
 | Provider | Base URL | Model |
 | --- | --- | --- |
@@ -67,7 +75,7 @@ Open **You → AI model**. Pick a provider preset or enter any endpoint that imp
 
 A local Ollama server is reached from the Ryuk server, not from the browser. Run Ryuk on the same machine as Ollama, or point the preset at an address the server can reach.
 
-The browser sends the request to `/api/ai/chat` on your Ryuk server. The server adds the provider URL and key to the upstream request and returns the answer. It does not log requests, write the key to disk or store your diary. If you deploy behind a reverse proxy, that proxy may log request metadata; configure it accordingly.
+The browser sends the request to `/api/ai/chat` on your Ryuk server. The server adds the key that belongs to that provider URL and returns the answer. It does not log requests or store your diary. If you deploy behind a reverse proxy, that proxy may log request metadata; configure it accordingly.
 
 The estimate request includes the meal photo and description only when you press Estimate. Nothing is sent while you are writing or choosing a photo.
 
@@ -75,8 +83,8 @@ The estimate request includes the meal photo and description only when you press
 
 - Meals, weights, targets, settings and 360 px meal thumbnails are stored in IndexedDB under `membra`.
 - A JSON copy is written to `localStorage` under `membra:state` so a reload never races the database write. The copy is updated synchronously. If localStorage fills up, photos are left out of that copy.
-- Exporting writes a readable JSON file named `ryuk-backup-YYYY-MM-DD.json`. The API key is removed.
-- Importing replaces the current diary, targets and units. If the file has no API key, the key already on this device is kept.
+- Exporting writes a readable JSON file named `ryuk-backup-YYYY-MM-DD.json`.
+- Importing replaces the current diary, targets and units.
 - Clearing site data or uninstalling the browser removes everything. Keep an exported backup.
 
 ## Development

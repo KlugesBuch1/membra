@@ -173,7 +173,6 @@ export function defaultSettings(): Settings {
     ai: {
       baseUrl: "https://openrouter.ai/api/v1",
       model: "",
-      apiKey: "",
       reasoning: true,
     },
   };

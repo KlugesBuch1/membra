@@ -91,7 +91,7 @@ export function You({
 
   const exportData = () => {
     downloadBackup(data);
-    notify("Backup downloaded. Your API key is not included.");
+    notify("Backup downloaded.");
   };
 
   const changeUnits = (next: Units) => {
@@ -218,7 +218,7 @@ export function You({
       <section className="settings-section">
         <div className="settings-heading">
           <h2>AI model</h2>
-          <span>Bring your own key</span>
+          <span>Bring your own model</span>
         </div>
         <div className={configured ? "ai-status is-ready" : "ai-status"}>
           <span className="ai-status__icon">
@@ -234,7 +234,7 @@ export function You({
           </button>
         </div>
         <p className="settings-footnote">
-          Your key stays in this browser. Meal requests pass through your Ryuk server to the provider you choose.
+          API keys live in the .env file on your Ryuk server. Meal requests pass through it to the provider you choose.
         </p>
       </section>
 
@@ -252,7 +252,7 @@ export function You({
             </span>
             <span className="settings-row__main">
               <strong>Export a backup</strong>
-              <small>JSON · API key excluded</small>
+              <small>JSON file</small>
             </span>
             <ArrowRight size={17} className="settings-row__end" aria-hidden="true" />
           </button>
@@ -282,7 +282,7 @@ export function You({
             </span>
             <span className="settings-row__main">
               <strong>Delete everything</strong>
-              <small>Meals, weights, targets and the stored key</small>
+              <small>Meals, weights, targets and settings</small>
             </span>
             <ArrowRight size={17} className="settings-row__end" aria-hidden="true" />
           </button>
@@ -373,10 +373,10 @@ export function You({
 
       <GoalSheet open={goalOpen} onClose={() => setGoalOpen(false)} />
 
-      <Sheet open={aiOpen} title="AI model" eyebrow="Your key, your provider" onClose={() => setAiOpen(false)}>
+      <Sheet open={aiOpen} title="AI model" eyebrow="Your provider" onClose={() => setAiOpen(false)}>
         <div className="ai-settings">
           <p>
-            Use any OpenAI-compatible endpoint with vision support. Clear the key and save if you want to remove it.
+            Use any OpenAI-compatible endpoint with vision support.
           </p>
           <AiConnectionForm
             onSaved={() => setAiOpen(false)}
@@ -404,7 +404,7 @@ export function You({
                 It covers {formatDateLong(pendingDates.first)} to {formatDateLong(pendingDates.last)}.
               </p>
             ) : null}
-            <p>Everything currently in this browser will be replaced. Your current API key stays if the file has none.</p>
+            <p>Everything currently in this browser will be replaced.</p>
           </div>
         ) : null}
       </ConfirmSheet>
@@ -423,7 +423,7 @@ export function You({
       >
         <div className="confirm-copy">
           <p>
-            This removes every meal, weigh-in, target and the saved API key from this browser.
+            This removes every meal, weigh-in, target and setting from this browser.
           </p>
           <p>Export a backup first if you might want any of it back.</p>
         </div>

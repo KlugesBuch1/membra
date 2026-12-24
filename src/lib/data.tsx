@@ -191,18 +191,7 @@ export function RyukProvider({ children }: { children: ReactNode }) {
 
   const importData = useCallback((value: unknown) => {
     const normalized = normalizeAppData(value);
-    setData((current) => {
-      if (!normalized.settings.ai.apiKey && current?.settings.ai.apiKey) {
-        return {
-          ...normalized,
-          settings: {
-            ...normalized.settings,
-            ai: { ...normalized.settings.ai, apiKey: current.settings.ai.apiKey },
-          },
-        };
-      }
-      return normalized;
-    });
+    setData(normalized);
     loaded.current = true;
     notify(`Imported ${normalized.entries.length} meals.`);
   }, [notify]);

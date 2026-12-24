@@ -163,7 +163,6 @@ export function normalizeAppData(value: unknown): AppData {
     settings.ai = {
       baseUrl: text(ai.baseUrl, base.settings.ai.baseUrl),
       model: text(ai.model),
-      apiKey: text(ai.apiKey),
       reasoning: ai.reasoning !== false,
     };
   }

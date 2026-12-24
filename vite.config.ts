@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "icons/apple-touch-icon.png"],
       manifest: {
-        name: "Membra",
-        short_name: "Membra",
+        name: "Ryuk",
+        short_name: "Ryuk",
         description: "A local-first food journal with AI meal estimates, macros and micronutrients.",
         theme_color: "#0e0e0d",
         background_color: "#0e0e0d",

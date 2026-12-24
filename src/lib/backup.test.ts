@@ -7,7 +7,7 @@ describe("backups", () => {
     const data = createEmptyData();
     data.settings.ai.apiKey = "secret-key";
     const backup = makeBackup(data);
-    expect(backup.format).toBe("membra-backup");
+    expect(backup.format).toBe("ryuk-backup");
     expect(backup.version).toBe(1);
     expect(backup.data.settings.ai.apiKey).toBe("");
     expect(backup.data.settings.goal.weightKg).toBe(72);
@@ -62,6 +62,6 @@ describe("backups", () => {
 
   it("rejects broken files", () => {
     expect(() => parseBackup("not json")).toThrow();
-    expect(() => parseBackup(JSON.stringify({ format: "membra-backup" }))).toThrow();
+    expect(() => parseBackup(JSON.stringify({ format: "ryuk-backup" }))).toThrow();
   });
 });

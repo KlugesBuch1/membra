@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
-import { MembraProvider } from "./lib/data";
+import { RyukProvider } from "./lib/data";
 import "./styles.css";
 import "./ui.css";
 import "./capture.css";
@@ -19,8 +19,8 @@ document.addEventListener("wheel", (e) => e.ctrlKey && e.preventDefault(), { pas
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <MembraProvider>
+    <RyukProvider>
       <App />
-    </MembraProvider>
+    </RyukProvider>
   </StrictMode>,
 );

@@ -24,7 +24,7 @@ type NewEntry = {
   createdAt?: string;
 };
 
-type MembraValue = {
+type RyukValue = {
   data: AppData | null;
   status: "loading" | "ready";
   saveError: boolean;
@@ -42,9 +42,9 @@ type MembraValue = {
   dismissToast: () => void;
 };
 
-const MembraContext = createContext<MembraValue | null>(null);
+const RyukContext = createContext<RyukValue | null>(null);
 
-export function MembraProvider({ children }: { children: ReactNode }) {
+export function RyukProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData | null>(null);
   const [saveError, setSaveError] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -214,7 +214,7 @@ export function MembraProvider({ children }: { children: ReactNode }) {
     notify("Everything on this device was cleared.");
   }, [notify]);
 
-  const value: MembraValue = {
+  const value: RyukValue = {
     data,
     status: data ? "ready" : "loading",
     saveError,
@@ -232,13 +232,13 @@ export function MembraProvider({ children }: { children: ReactNode }) {
     dismissToast,
   };
 
-  return <MembraContext.Provider value={value}>{children}</MembraContext.Provider>;
+  return <RyukContext.Provider value={value}>{children}</RyukContext.Provider>;
 }
 
-export function useMembra(): MembraValue {
-  const context = useContext(MembraContext);
+export function useRyuk(): RyukValue {
+  const context = useContext(RyukContext);
   if (!context) {
-    throw new Error("useMembra must be used inside MembraProvider");
+    throw new Error("useRyuk must be used inside RyukProvider");
   }
   return context;
 }

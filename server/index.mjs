@@ -161,5 +161,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`membra is running at http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}`);
+  console.log(`ryuk is running at http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}`);
 });

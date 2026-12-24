@@ -16,7 +16,7 @@ import { AiConnectionForm } from "../components/AiConnectionForm";
 import { MealPicker } from "../components/MealPicker";
 import { Sheet } from "../components/Sheet";
 import { AIError, estimateMeal, isAiConfigured } from "../lib/ai";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { relativeDate } from "../lib/date";
 import { newId } from "../lib/id";
 import { preparePhoto, type PreparedPhoto } from "../lib/image";
@@ -144,7 +144,7 @@ export function CaptureMealSheet({
   initialMeal?: MealType;
   onClose: () => void;
 }) {
-  const { data, addEntry, notify } = useMembra();
+  const { data, addEntry, notify } = useRyuk();
   const [phase, setPhase] = useState<Phase>("compose");
   const [showSetup, setShowSetup] = useState(false);
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);

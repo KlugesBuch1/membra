@@ -15,7 +15,7 @@ import {
 import { AiConnectionForm } from "../components/AiConnectionForm";
 import { ConfirmSheet } from "../components/ConfirmSheet";
 import { Sheet } from "../components/Sheet";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { downloadBackup, parseBackup } from "../lib/backup";
 import { formatDateLong } from "../lib/date";
 import { formatCalories, formatNutrientValue } from "../lib/nutrition";
@@ -42,7 +42,7 @@ export function You({
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
 }) {
-  const { data, updateSettings, importData, clearAll, notify } = useMembra();
+  const { data, updateSettings, importData, clearAll, notify } = useRyuk();
   const [goalOpen, setGoalOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
@@ -101,7 +101,7 @@ export function You({
 
   const installApp = async () => {
     const outcome = await install.install();
-    if (outcome === "accepted") notify("Membra is installed.");
+    if (outcome === "accepted") notify("Ryuk is installed.");
     if (outcome === "unavailable") setInstallHelp(true);
   };
 
@@ -234,7 +234,7 @@ export function You({
           </button>
         </div>
         <p className="settings-footnote">
-          Your key stays in this browser. Meal requests pass through your Membra server to the provider you choose.
+          Your key stays in this browser. Meal requests pass through your Ryuk server to the provider you choose.
         </p>
       </section>
 
@@ -311,7 +311,7 @@ export function You({
       <section className="settings-section">
         <div className="settings-heading">
           <h2>App</h2>
-          <span>Membra {appVersion}</span>
+          <span>Ryuk {appVersion}</span>
         </div>
         <div className="settings-group">
           <div className="settings-row">
@@ -349,7 +349,7 @@ export function You({
                 <MonitorDown size={17} aria-hidden="true" />
               </span>
               <span className="settings-row__main">
-                <strong>{install.canInstall ? "Install Membra" : "Add to home screen"}</strong>
+                <strong>{install.canInstall ? "Install Ryuk" : "Add to home screen"}</strong>
                 <small>Works offline once opened</small>
               </span>
               <ArrowRight size={17} className="settings-row__end" aria-hidden="true" />

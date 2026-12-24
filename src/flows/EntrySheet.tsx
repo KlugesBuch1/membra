@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { Check, ChevronLeft, PencilLine, Trash2 } from "lucide-react";
 import { Sheet } from "../components/Sheet";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { formatDateLong, formatTime } from "../lib/date";
 import {
   formatCalories,
@@ -23,7 +23,7 @@ export function EntrySheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const { data, updateEntry, removeEntry, notify } = useMembra();
+  const { data, updateEntry, removeEntry, notify } = useRyuk();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [draft, setDraft] = useState<LogItem[]>([]);

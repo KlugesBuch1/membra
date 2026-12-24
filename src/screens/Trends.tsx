@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import {
   formatDateLong,
   formatDateNumeric,
@@ -37,7 +37,7 @@ function signed(value: number, decimals = 1): string {
 }
 
 export function Trends({ onOpenWeight }: { onOpenWeight: () => void }) {
-  const { data } = useMembra();
+  const { data } = useRyuk();
   const [range, setRange] = useState<RangeDays>(7);
   if (!data) return null;
 

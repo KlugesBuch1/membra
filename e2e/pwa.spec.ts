@@ -14,7 +14,7 @@ test("the installed shell opens offline", async ({ page, context }) => {
     const response = await fetch("/manifest.webmanifest");
     return response.json();
   });
-  expect(manifest.name).toBe("Membra");
+  expect(manifest.name).toBe("Ryuk");
   expect(manifest.display).toBe("standalone");
 
   await context.setOffline(true);

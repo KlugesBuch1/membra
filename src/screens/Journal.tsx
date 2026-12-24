@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { EntryRow } from "../components/EntryRow";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import {
   addDays,
   dayNumber,
@@ -46,7 +46,7 @@ export function Journal({
   onOpenEntry: (entry: LogEntry) => void;
   onOpenMicros: () => void;
 }) {
-  const { data } = useMembra();
+  const { data } = useRyuk();
   // The strip keeps the chosen day near the middle until it reaches today.
   const [stripEnd, setStripEnd] = useState(() => todayKey());
   if (!data) return null;

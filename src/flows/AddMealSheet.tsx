@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState } from "react";
 import { Camera, ChevronRight, PencilLine, Search, Sparkles } from "lucide-react";
 import { MealPicker } from "../components/MealPicker";
 import { Sheet } from "../components/Sheet";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { relativeDate } from "../lib/date";
 import {
   commonFoodIds,
@@ -62,7 +62,7 @@ export function AddMealSheet({
   onClose,
   onOpenCapture,
 }: AddMealSheetProps) {
-  const { data, addEntry, addRecentFood, notify } = useMembra();
+  const { data, addEntry, addRecentFood, notify } = useRyuk();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [meal, setMeal] = useState<MealType>(initialMeal ?? mealForTime());
   const [query, setQuery] = useState("");

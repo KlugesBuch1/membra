@@ -1,5 +1,5 @@
 import { Sheet } from "../components/Sheet";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { dayTotals } from "../lib/nutrition";
 import { relativeDate } from "../lib/date";
 import {
@@ -17,7 +17,7 @@ export function MicroSheet({
   date: string;
   onClose: () => void;
 }) {
-  const { data } = useMembra();
+  const { data } = useRyuk();
   if (!data) return null;
   const totals = dayTotals(data, date);
   const targets = data.settings.targets;

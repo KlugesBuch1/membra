@@ -134,7 +134,7 @@ async function requestUpstream(endpoint, headers, body) {
     if (error && typeof error === "object" && error.name === "TimeoutError") {
       throw new ProxyError("The model took too long to answer. Try again.", 504);
     }
-    throw new ProxyError("Membra could not reach the model provider. Check the base URL and network.", 502);
+    throw new ProxyError("Ryuk could not reach the model provider. Check the base URL and network.", 502);
   }
 
   let text;

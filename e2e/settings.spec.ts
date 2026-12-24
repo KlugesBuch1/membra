@@ -51,7 +51,7 @@ test("exports a backup without the key, clears the diary and imports it back", a
   expect(path).not.toBeNull();
   const text = await readFile(path!, "utf8");
   const backup = JSON.parse(text);
-  expect(backup.format).toBe("membra-backup");
+  expect(backup.format).toBe("ryuk-backup");
   expect(backup.data.entries).toHaveLength(1);
   expect(backup.data.settings.ai.apiKey).toBe("");
   expect(text).not.toContain("sk-do-not-export");
@@ -65,7 +65,7 @@ test("exports a backup without the key, clears the diary and imports it back", a
   await page.getByRole("button", { name: "You", exact: true }).click();
   await page.getByRole("button", { name: /Import a backup/ }).click();
   await page.locator('input[type="file"]').setInputFiles({
-    name: "membra-backup.json",
+    name: "ryuk-backup.json",
     mimeType: "application/json",
     buffer: Buffer.from(text),
   });

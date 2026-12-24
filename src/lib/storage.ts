@@ -2,6 +2,7 @@ import { newId } from "./id";
 import { defaultSettings, emptyNutrients } from "./nutrition";
 import type { AppData, LogEntry, LogItem, Nutrients, WeightEntry } from "./types";
 
+// Storage names keep the old app name: changing them would hide existing diaries.
 const DB_NAME = "membra";
 const DB_VERSION = 1;
 const STORE_NAME = "app";
@@ -127,7 +128,7 @@ export function createEmptyData(): AppData {
 
 export function normalizeAppData(value: unknown): AppData {
   if (!value || typeof value !== "object") {
-    throw new Error("That file is not a Membra backup.");
+    throw new Error("That file is not a Ryuk backup.");
   }
   const raw = value as Record<string, unknown>;
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.weights)) {

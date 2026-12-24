@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChartNoAxesColumnIncreasing, CircleUserRound, NotebookText, Plus, X } from "lucide-react";
-import { useMembra } from "./lib/data";
+import { useRyuk } from "./lib/data";
 import { todayKey } from "./lib/date";
 import { mealForTime } from "./lib/nutrition";
 import { applyTheme, readTheme, type Theme } from "./lib/theme";
@@ -33,7 +33,7 @@ function Wordmark() {
   return (
     <span className="wordmark">
       <span className="wordmark__seed" aria-hidden="true" />
-      membra
+      ryuk
     </span>
   );
 }
@@ -101,7 +101,7 @@ function TabBar({
 }
 
 function Toast() {
-  const { toast, dismissToast } = useMembra();
+  const { toast, dismissToast } = useRyuk();
   if (!toast) return null;
   return (
     <div className="toast" role="status" aria-live="polite">
@@ -130,7 +130,7 @@ function Opening() {
 }
 
 export default function App() {
-  const { data, status, saveError } = useMembra();
+  const { data, status, saveError } = useRyuk();
   const install = useInstallPrompt();
   const [tab, setTab] = useState<Tab>("journal");
   const [theme, setTheme] = useState<Theme>(() => readTheme());
@@ -147,7 +147,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = `${tabs.find((item) => item.id === tab)?.label ?? "Journal"} · Membra`;
+    document.title = `${tabs.find((item) => item.id === tab)?.label ?? "Journal"} · Ryuk`;
   }, [tab]);
 
   if (status === "loading" || !data) return <Opening />;

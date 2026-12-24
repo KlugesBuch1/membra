@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import { Sheet } from "../components/Sheet";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { calculateTargets, formatCalories, formatNutrientValue, microDefinitions, microTargets } from "../lib/nutrition";
 import {
   centimetersFromFeet,
@@ -33,7 +33,7 @@ function parseNumber(value: string): number {
 }
 
 export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { data, updateSettings, notify } = useMembra();
+  const { data, updateSettings, notify } = useRyuk();
   const units = data?.settings.units ?? "metric";
   const unit = weightUnit(units);
 

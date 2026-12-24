@@ -1,8 +1,8 @@
-# membra
+# ryuk
 
 A food journal for one person, built for a phone. Photograph a meal or describe it, let a model you supply break it into ingredients, then check the portions before they reach the diary.
 
-Membra is a self-hostable PWA. The diary lives in the browser. The model key stays in the browser and goes with each request through your own server to the provider you choose. There is no account, no hosted database and no subscription.
+Ryuk is a self-hostable PWA. The diary lives in the browser. The model key stays in the browser and goes with each request through your own server to the provider you choose. There is no account, no hosted database and no subscription.
 
 ## What it does
 
@@ -16,7 +16,7 @@ Membra is a self-hostable PWA. The diary lives in the browser. The model key sta
 - Export a JSON backup and import it on another install. API keys are left out of backups.
 - Install it to the home screen and reopen it offline. A Node server proxies AI requests and serves the built app.
 
-Food values are reference estimates. AI estimates are approximations. Membra is not a medical device and does not give medical advice.
+Food values are reference estimates. AI estimates are approximations. Ryuk is not a medical device and does not give medical advice.
 
 ## Run it
 
@@ -38,9 +38,9 @@ To host it in Docker:
 docker compose up --build -d
 ```
 
-Open `http://127.0.0.1:3000`. Set `MEMBRA_PORT` to use another host port. The container serves the app and the AI proxy; it does not store diary data.
+Open `http://127.0.0.1:3000`. Set `RYUK_PORT` to use another host port. The container serves the app and the AI proxy; it does not store diary data.
 
-Membra has no server-side user accounts. If you put it on the public internet, put authentication in front of it at your reverse proxy. The AI endpoint accepts the provider URL and key from the browser, so an open instance is an open proxy.
+Ryuk has no server-side user accounts. If you put it on the public internet, put authentication in front of it at your reverse proxy. The AI endpoint accepts the provider URL and key from the browser, so an open instance is an open proxy.
 
 Camera capture and home-screen installation on phones need HTTPS, except on `localhost`. Terminate TLS with Caddy, nginx, Traefik or Tailscale Serve.
 
@@ -63,11 +63,11 @@ Open **You → AI model**. Pick a provider preset or enter any endpoint that imp
 | Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
 | Ollama | `http://localhost:11434/v1` | `llama3.2-vision` |
 
-`deepseek-flash` reads photos and reasons before answering, so it needs **Reasoning** on. Membra sends `reasoning: {"enabled": true}` with each request; other OpenAI-compatible providers ignore that field. Turn Reasoning off for models such as `gpt-4o-mini` and `gemini-2.5-flash` if they reject it or answer with empty content. If a reasoning model spends its whole output budget thinking, the server still extracts the meal JSON from the reasoning text.
+`deepseek-flash` reads photos and reasons before answering, so it needs **Reasoning** on. Ryuk sends `reasoning: {"enabled": true}` with each request; other OpenAI-compatible providers ignore that field. Turn Reasoning off for models such as `gpt-4o-mini` and `gemini-2.5-flash` if they reject it or answer with empty content. If a reasoning model spends its whole output budget thinking, the server still extracts the meal JSON from the reasoning text.
 
-A local Ollama server is reached from the Membra server, not from the browser. Run Membra on the same machine as Ollama, or point the preset at an address the server can reach.
+A local Ollama server is reached from the Ryuk server, not from the browser. Run Ryuk on the same machine as Ollama, or point the preset at an address the server can reach.
 
-The browser sends the request to `/api/ai/chat` on your Membra server. The server adds the provider URL and key to the upstream request and returns the answer. It does not log requests, write the key to disk or store your diary. If you deploy behind a reverse proxy, that proxy may log request metadata; configure it accordingly.
+The browser sends the request to `/api/ai/chat` on your Ryuk server. The server adds the provider URL and key to the upstream request and returns the answer. It does not log requests, write the key to disk or store your diary. If you deploy behind a reverse proxy, that proxy may log request metadata; configure it accordingly.
 
 The estimate request includes the meal photo and description only when you press Estimate. Nothing is sent while you are writing or choosing a photo.
 
@@ -75,7 +75,7 @@ The estimate request includes the meal photo and description only when you press
 
 - Meals, weights, targets, settings and 360 px meal thumbnails are stored in IndexedDB under `membra`.
 - A JSON copy is written to `localStorage` under `membra:state` so a reload never races the database write. The copy is updated synchronously. If localStorage fills up, photos are left out of that copy.
-- Exporting writes a readable JSON file named `membra-backup-YYYY-MM-DD.json`. The API key is removed.
+- Exporting writes a readable JSON file named `ryuk-backup-YYYY-MM-DD.json`. The API key is removed.
 - Importing replaces the current diary, targets and units. If the file has no API key, the key already on this device is kept.
 - Clearing site data or uninstalling the browser removes everything. Keep an exported backup.
 

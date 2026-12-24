@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Eye, EyeOff, LoaderCircle, PlugZap } from "lucide-react";
-import { useMembra } from "../lib/data";
+import { useRyuk } from "../lib/data";
 import { AIError, testModel } from "../lib/ai";
 
 const providers = [
@@ -49,7 +49,7 @@ export function AiConnectionForm({
   onSaved?: () => void;
   submitLabel?: string;
 }) {
-  const { data, updateSettings, notify } = useMembra();
+  const { data, updateSettings, notify } = useRyuk();
   const existing = data?.settings.ai;
   const matchingProvider = providers.find(
     (provider) => provider.baseUrl && provider.baseUrl === existing?.baseUrl,
@@ -240,7 +240,7 @@ export function AiConnectionForm({
       </div>
 
       <p className="ai-form__privacy">
-        The key stays in this browser. Each request passes through your Membra server to the provider you choose.
+        The key stays in this browser. Each request passes through your Ryuk server to the provider you choose.
       </p>
 
       {message ? (

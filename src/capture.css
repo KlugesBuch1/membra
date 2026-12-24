@@ -33,10 +33,10 @@
 }
 
 .spin {
-  animation: membra-spin 1s linear infinite;
+  animation: ryuk-spin 1s linear infinite;
 }
 
-@keyframes membra-spin {
+@keyframes ryuk-spin {
   to {
     transform: rotate(360deg);
   }

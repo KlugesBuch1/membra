@@ -78,7 +78,7 @@ export async function chatComplete(
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new AIError("The estimate was stopped.");
     }
-    throw new AIError("Could not reach the model. Is the Membra server running?");
+    throw new AIError("Could not reach the model. Is the Ryuk server running?");
   }
 
   let payload: unknown;
@@ -216,7 +216,7 @@ function mealMessages({
   description: string;
   suggestedMeal: MealType;
 }): ChatMessage[] {
-  const instructions = `You are the nutrition estimator inside Membra, a personal food diary. Read the meal photo and/or the description and break the meal into edible ingredients. Return only one JSON object and nothing else.
+  const instructions = `You are the nutrition estimator inside Ryuk, a personal food diary. Read the meal photo and/or the description and break the meal into edible ingredients. Return only one JSON object and nothing else.
 
 The JSON shape must be exactly:
 {

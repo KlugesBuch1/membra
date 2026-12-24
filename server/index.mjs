@@ -4,6 +4,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { ProxyError, proxyChat, readJsonBody } from "./ai-proxy.mjs";
+import { hasSession, logIn } from "./auth.mjs";
 
 const here = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const root = resolve(here, "..", "dist");
@@ -76,11 +77,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (url.pathname === "/api/ai/chat") {
-    if (request.method !== "POST") {
-      sendJson(response, 405, { error: "Method not allowed" });
-      return;
-    }
+  if (request.method === "POST") {
     const origin = request.headers.origin;
     if (origin) {
       let originHost = "";
@@ -94,6 +91,45 @@ const server = createServer(async (request, response) => {
         sendJson(response, 403, { error: "Forbidden origin" });
         return;
       }
+    }
+  }
+
+  if (url.pathname === "/api/login") {
+    if (request.method === "GET") {
+      const loggedIn = hasSession(request);
+      sendJson(response, loggedIn ? 200 : 401, { ok: loggedIn });
+      return;
+    }
+    if (request.method !== "POST") {
+      sendJson(response, 405, { error: "Method not allowed" });
+      return;
+    }
+    try {
+      const session = logIn((await readJsonBody(request))?.password);
+      const secure = request.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+      response.setHeader(
+        "Set-Cookie",
+        `ryuk_session=${session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000${secure}`,
+      );
+      sendJson(response, 200, { ok: true });
+    } catch (error) {
+      if (error instanceof ProxyError) {
+        sendJson(response, error.status, { error: error.message });
+      } else {
+        sendJson(response, 500, { error: "The login failed." });
+      }
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/ai/chat") {
+    if (request.method !== "POST") {
+      sendJson(response, 405, { error: "Method not allowed" });
+      return;
+    }
+    if (!hasSession(request)) {
+      sendJson(response, 401, { error: "You are logged out. Close and reopen Ryuk to log in." });
+      return;
     }
     try {
       const payload = await readJsonBody(request);

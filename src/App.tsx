@@ -11,6 +11,7 @@ import { EntrySheet } from "./flows/EntrySheet";
 import { MicroSheet } from "./flows/MicroSheet";
 import { WeightSheet } from "./flows/WeightSheet";
 import { Journal } from "./screens/Journal";
+import { Login } from "./screens/Login";
 import { Trends } from "./screens/Trends";
 import { You } from "./screens/You";
 import { useInstallPrompt } from "./lib/useInstallPrompt";
@@ -140,6 +141,14 @@ export default function App() {
   const [microsOpen, setMicrosOpen] = useState(false);
   const [journalDate, setJournalDate] = useState(() => todayKey());
   const [weightOpen, setWeightOpen] = useState(false);
+  const [loggedOut, setLoggedOut] = useState(false);
+
+  useEffect(() => {
+    // Only a clear "no" locks the app, so the diary still opens offline.
+    fetch("/api/login")
+      .then((response) => setLoggedOut(response.status === 401))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     applyTheme(theme);
@@ -150,6 +159,7 @@ export default function App() {
     document.title = `${tabs.find((item) => item.id === tab)?.label ?? "Journal"} · Ryuk`;
   }, [tab]);
 
+  if (loggedOut) return <Login onLogin={() => setLoggedOut(false)} />;
   if (status === "loading" || !data) return <Opening />;
 
   const openAdd = (request: AddRequest = { date: todayKey() }) => setAddRequest(request);

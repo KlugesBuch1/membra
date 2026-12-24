@@ -1383,3 +1383,17 @@
     transform: translateY(0);
   }
 }
+
+.login {
+  display: grid;
+  min-height: 100dvh;
+  padding: 24px;
+  place-items: center;
+}
+
+.login form {
+  display: grid;
+  width: 100%;
+  max-width: 340px;
+  gap: 16px;
+}

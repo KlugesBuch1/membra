@@ -14,7 +14,7 @@
     "start": "node --env-file-if-exists=.env server/index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:server": "node --test server/ai-proxy.test.mjs",
+    "test:server": "node --test server/ai-proxy.test.mjs server/auth.test.mjs",
     "test:e2e": "playwright test",
     "check": "tsc --noEmit && vitest run && npm run test:server && vite build"
   },

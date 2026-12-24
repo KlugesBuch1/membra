@@ -2,7 +2,7 @@
 
 A food journal for one person, built for a phone. Photograph a meal or describe it, let a model you supply break it into ingredients, then check the portions before they reach the diary.
 
-Ryuk is a self-hostable PWA. The diary lives in the browser. Model API keys stay in a `.env` file on the PC that hosts it; the browser never sees them. There is no account, no hosted database and no subscription.
+Ryuk is a self-hostable PWA. The diary lives in the browser. Model API keys stay in a `.env` file on the PC that hosts it; the browser never sees them. There is one password, no hosted database and no subscription.
 
 ## What it does
 
@@ -40,7 +40,7 @@ docker compose up --build -d
 
 Open `http://127.0.0.1:3000`. Set `RYUK_PORT` to use another host port. The container serves the app and the AI proxy; it does not store diary data.
 
-Ryuk has no server-side user accounts. If you put it on the public internet, put authentication in front of it at your reverse proxy. Anyone who can reach the server can spend your API keys, and the AI endpoint forwards to any provider URL the browser sends.
+Ryuk asks for one shared password, `RYUK_PASSWORD`, and keeps each browser logged in for a year. The password protects the AI endpoint and your API keys. The diary itself lives in each browser and still opens there offline, without the password. Ten wrong passwords block new logins for 15 minutes. Changing the password and restarting logs every device out. On the public internet, use HTTPS so the password is not sent in the clear.
 
 Camera capture and home-screen installation on phones need HTTPS, except on `localhost`. Terminate TLS with Caddy, nginx, Traefik or Tailscale Serve.
 
@@ -50,6 +50,7 @@ Camera capture and home-screen installation on phones need HTTPS, except on `loc
 | --- | --- | --- |
 | `PORT` | `8787` | Port for the Node server |
 | `HOST` | `0.0.0.0` | Address the Node server listens on |
+| `RYUK_PASSWORD` | | Password for opening Ryuk, required |
 | `DEEPSEEK_API_KEY` | | DeepSeek key |
 | `OPENROUTER_API_KEY` | | OpenRouter key |
 | `OPENAI_API_KEY` | | OpenAI key |
@@ -94,7 +95,7 @@ npm run dev          # Vite plus the API proxy
 npm run build        # type check and production build
 npm start            # serve dist and /api on port 8787
 npm test             # nutrition, parser, backup and unit tests
-npm run test:server  # AI proxy tests
+npm run test:server  # AI proxy and login tests
 npm run test:e2e     # Playwright tests against a production build
 npm run check        # type check, unit tests, proxy tests and build
 ```
@@ -120,6 +121,7 @@ src/
 server/
   index.mjs     static app, health endpoint, AI proxy
   ai-proxy.mjs  OpenAI-compatible forwarding and errors
+  auth.mjs      password check and session cookie
 e2e/            Playwright flows for logging, AI, settings, offline and small screens
 ```
 

@@ -80,6 +80,7 @@ export type Settings = {
   goal: GoalProfile;
   checkFrom: string;
   units: Units;
+  homeNutrients: MicroKey[];
   ai: AIConfig;
 };
 

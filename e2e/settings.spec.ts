@@ -82,6 +82,19 @@ test("marks a training day and remembers it", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Training day/ })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("chooses which nutrients the journal shows and remembers it", async ({ page }) => {
+  await page.goto("/");
+  const shown = page.locator(".coverage-item > div > span:first-child");
+  await expect(shown).toHaveText(["Fiber", "Sodium", "Calcium", "Iron"]);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Sodium", exact: true }).click();
+  await page.getByRole("button", { name: "Vitamin D", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(shown).toHaveText(["Fiber", "Calcium", "Iron", "Vitamin D"]);
+  await page.reload();
+  await expect(shown).toHaveText(["Fiber", "Calcium", "Iron", "Vitamin D"]);
+});
+
 test("suggests new calories from weekly average weight and applies them", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-05-28T12:00:00"));
   await page.goto("/");

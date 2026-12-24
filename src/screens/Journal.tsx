@@ -26,8 +26,6 @@ import {
 } from "../lib/nutrition";
 import type { LogEntry, MealType } from "../lib/types";
 
-const featuredMicros = ["fiber", "sodium", "calcium", "iron"] as const;
-
 const macros = [
   { key: "protein" as const, label: "Protein", kcal: 4 },
   { key: "carbs" as const, label: "Carbs", kcal: 4 },
@@ -233,8 +231,8 @@ export function Journal({
           </button>
         </div>
         <div className="coverage-grid">
-          {featuredMicros.map((key) => {
-            const definition = microDefinitions.find((item) => item.key === key)!;
+          {microDefinitions.filter(({ key }) => data.settings.homeNutrients.includes(key)).map((definition) => {
+            const { key } = definition;
             const value = totals[key];
             const ratio = percent(value, targets[key]);
             const isOver = definition.direction === "limit" && value > targets[key];

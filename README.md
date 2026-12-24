@@ -10,7 +10,7 @@ Ryuk is a self-hostable PWA. The diary lives in the browser. Model API keys stay
 - Review every ingredient and gram before logging. Remove what the model got wrong.
 - Track calories, protein, carbs and fat against editable targets.
 - Mark training days in the journal to raise that day's calories and carbs by a deliberately low estimate.
-- Track fiber, sodium, potassium, calcium, iron, vitamin C and vitamin D.
+- Track fiber, sodium, potassium, calcium, iron, vitamin C and vitamin D, and choose which of them the journal shows.
 - Set a cut, maintenance or bulk with a weekly goal. A check on weekly average weight suggests new calories after two weeks off goal.
 - See 7-day or 30-day intake, weight trend and average nutrient coverage.
 - Search a small built-in food library offline, or log a meal from numbers you already know.

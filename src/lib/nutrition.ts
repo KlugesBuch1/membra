@@ -184,6 +184,7 @@ export function defaultSettings(): Settings {
     goal,
     checkFrom: "",
     units: "metric",
+    homeNutrients: ["fiber", "sodium", "calcium", "iron"],
     ai: {
       baseUrl: "https://openrouter.ai/api/v1",
       model: "",

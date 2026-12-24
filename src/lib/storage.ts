@@ -1,5 +1,5 @@
 import { newId } from "./id";
-import { defaultSettings, emptyNutrients } from "./nutrition";
+import { defaultSettings, emptyNutrients, microDefinitions } from "./nutrition";
 import type { AppData, LogEntry, LogItem, Nutrients, WeightEntry } from "./types";
 
 // Storage names keep the old app name: changing them would hide existing diaries.
@@ -166,6 +166,10 @@ export function normalizeAppData(value: unknown): AppData {
   const checkFrom = text(rawSettings.checkFrom);
   settings.checkFrom = /^\d{4}-\d{2}-\d{2}$/.test(checkFrom) ? checkFrom : "";
   settings.units = rawSettings.units === "imperial" ? "imperial" : "metric";
+  const { homeNutrients } = rawSettings;
+  if (Array.isArray(homeNutrients)) {
+    settings.homeNutrients = microDefinitions.map(({ key }) => key).filter((key) => homeNutrients.includes(key));
+  }
   const entries = raw.entries.map(sanitizeEntry).filter((entry): entry is LogEntry => entry !== null);
   const weights = raw.weights.map(sanitizeWeight).filter((weight): weight is WeightEntry => weight !== null);
   const recentFoodIds = Array.isArray(raw.recentFoodIds)

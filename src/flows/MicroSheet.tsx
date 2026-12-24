@@ -17,10 +17,10 @@ export function MicroSheet({
   date: string;
   onClose: () => void;
 }) {
-  const { data } = useRyuk();
+  const { data, updateSettings } = useRyuk();
   if (!data) return null;
   const totals = dayTotals(data, date);
-  const targets = data.settings.targets;
+  const { targets, homeNutrients } = data.settings;
 
   return (
     <Sheet
@@ -30,6 +30,29 @@ export function MicroSheet({
       onClose={onClose}
     >
       <div className="micro-sheet">
+        <div>
+          <span className="field-label">Show on the journal</span>
+          <div className="portion__choices" role="group" aria-label="Show on the journal">
+            {microDefinitions.map(({ key, label }) => {
+              const shown = homeNutrients.includes(key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={shown ? "chip is-active" : "chip"}
+                  aria-pressed={shown}
+                  onClick={() =>
+                    updateSettings({
+                      homeNutrients: shown ? homeNutrients.filter((item) => item !== key) : [...homeNutrients, key],
+                    })
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="micro-sheet__list">
           {microDefinitions.map((definition) => {
             const value = totals[definition.key];

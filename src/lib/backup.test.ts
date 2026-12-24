@@ -78,6 +78,15 @@ describe("backups", () => {
     expect(opened.trainingDays).toEqual([]);
   });
 
+  it("keeps the chosen journal nutrients, drops unknown ones and defaults when absent", () => {
+    const data = createEmptyData();
+    const withChoice = (homeNutrients: unknown) =>
+      parseBackup(JSON.stringify({ ...data, settings: { ...data.settings, homeNutrients } })).settings.homeNutrients;
+    expect(withChoice(["vitaminD", "bogus", "fiber"])).toEqual(["fiber", "vitaminD"]);
+    expect(withChoice([])).toEqual([]);
+    expect(withChoice(undefined)).toEqual(["fiber", "sodium", "calcium", "iron"]);
+  });
+
   it("rejects broken files", () => {
     expect(() => parseBackup("not json")).toThrow();
     expect(() => parseBackup(JSON.stringify({ format: "ryuk-backup" }))).toThrow();
